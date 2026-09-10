@@ -59,8 +59,8 @@
     const m=mapConfig().modifier||{};
     if(this.type==='trike'&&!this.behaviourReady){this.shield=Math.round(this.maxHp*.2);this.behaviourReady=true;}
     if(this.type==='raptor'&&!this.behaviourReady){this.slow=.82;this.behaviourReady=true;}
-    if(this.type==='dilo'&&this.alive&&this.scene.time.now%(1700)<delta){this.scene.enemies.forEach(e=>{if(e.alive&&e!==this){const dx=e.x-this.x,dy=e.y-this.y;if(dx*dx+dy*dy<110*110)e.hp=Math.min(e.maxHp,e.hp+7);}});}
-    if(this.type==='rex'&&this.alive&&this.scene.time.now%(6500)<delta){this.scene.enemies.forEach(e=>{if(e.alive)e.surgeUntil=this.scene.time.now+1200;});this.scene.floatText(this.x,this.y-70,'ALPHA ROAR',0xff886e);}
+    if(this.type==='dilo'&&this.alive){const now=this.scene.time.now;if(this.nextHealAt===undefined)this.nextHealAt=now+1700;else if(now>=this.nextHealAt){let healed=0;this.scene.enemies.forEach(e=>{if(e.alive&&e!==this){const dx=e.x-this.x,dy=e.y-this.y;if(dx*dx+dy*dy<110*110&&e.hp<e.maxHp){e.hp=Math.min(e.maxHp,e.hp+7);healed++;}}});this.nextHealAt=now+1700;if(healed)this.scene.floatText(this.x,this.y-70,`PACK HEAL · ${healed}`,0xf2b8ff);}}
+    if(this.type==='rex'&&this.alive){const now=this.scene.time.now;if(this.nextRoarAt===undefined)this.nextRoarAt=now+6500;else if(now>=this.nextRoarAt){this.scene.enemies.forEach(e=>{if(e.alive)e.surgeUntil=now+1200;});this.nextRoarAt=now+6500;this.scene.floatText(this.x,this.y-70,'ALPHA ROAR',0xff886e);}}
     const oldSpeed=this.def.speed; if((this.type==='raptor'||this.type==='compy')&&m.fastSpeed)this.def.speed*=m.fastSpeed; if(this.surgeUntil>this.scene.time.now)this.def.speed*=1.22; originalEnemyUpdate.call(this,delta);this.def.speed=oldSpeed;
   };
   const complete = GameScene.prototype.allWavesComplete;

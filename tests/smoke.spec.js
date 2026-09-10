@@ -374,6 +374,33 @@ test('next-wave intel identifies enemy behaviours', async ({ page }) => {
   expect(preview).toContain('heals nearby herd');
 });
 
+test('dilophosaur healing uses a reliable cooldown and only heals damaged nearby allies', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.activeWaves = 1;
+    state.queue = ['dilo', 'compy'];
+    scene.spawn(1000);
+    scene.spawn(1000);
+    const dilo = scene.enemies.find(enemy => enemy.type === 'dilo');
+    const compy = scene.enemies.find(enemy => enemy.type === 'compy');
+    compy.x = dilo.x + 20;
+    compy.y = dilo.y + 20;
+    compy.hp = compy.maxHp - 10;
+    dilo.nextHealAt = 0;
+    const before = compy.hp;
+    dilo.update(16);
+    return { before, after: compy.hp, nextHealAt: dilo.nextHealAt, now: scene.time.now };
+  });
+
+  expect(result.after).toBe(result.before + 7);
+  expect(result.nextHealAt).toBeGreaterThan(result.now);
+});
+
 test('pre-wave advice and placement range support tactical decisions', async ({ page }) => {
   await page.goto('/');
   await waitForReady(page);
