@@ -6,6 +6,23 @@
   const save = () => localStorage.setItem(SAVE, JSON.stringify(state));
   const difficulty = () => ({ scout:{hp:.82,reward:.9,label:'Scout'}, standard:{hp:1,reward:1,label:'Standard'}, veteran:{hp:1.22,reward:1.18,label:'Veteran'} })[state.difficulty] || {hp:1,reward:1,label:'Standard'};
   const dailyKey = () => new Date().toISOString().slice(0,10);
+  const previousDailyKey = (key, days = 1) => {
+    const date = new Date(`${key}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() - days);
+    return date.toISOString().slice(0, 10);
+  };
+  function activeDailyStreak(){
+    let days=0;
+    let key=dailyKey();
+    while(state.dailyRecords[key]){days++;key=previousDailyKey(key);}
+    return days;
+  }
+  function bestDailyStreak(){
+    const keys=Object.keys(state.dailyRecords).sort();
+    let best=0,current=0,previous='';
+    keys.forEach(key=>{current=previous&&previousDailyKey(key)===previous?current+1:1;best=Math.max(best,current);previous=key;});
+    return best;
+  }
   const dailyAssignment = () => {
     const key=dailyKey();
     const seed=[...key].reduce((sum,char)=>sum+char.charCodeAt(0),0);
@@ -62,7 +79,7 @@
     ];
     target.innerHTML=rows.map(([label,value,complete])=>`<div class="recordLine${complete?' complete':''}"><strong>${label}</strong><span>${complete?'✓ ':''}${value}</span></div>`).join('');
     const dailyTarget=document.getElementById('dailyAssignmentContent');
-    if(dailyTarget){const assignment=dailyAssignment();const key=dailyKey();const record=state.dailyRecords[key];const reward=state.dailyRewards[key];const completed=Object.keys(state.dailyRecords).length;const cacheStatus=reward?.claimed?'✓ Field cache deployed':reward?`$${reward.credits} ready next deployment`:`Complete for a $${DAILY_CACHE_CREDITS} opening cache`;dailyTarget.innerHTML=`<div class="recordLine${record?.id===assignment.id?' complete':''}"><strong>${assignment.title}</strong><span>${record?.id===assignment.id?'✓ Complete today':'Optional daily challenge'}</span></div><div class="recordLine"><strong>Directive</strong><span>${assignment.detail}</span></div><div class="recordLine${reward?' complete':''}"><strong>Opening field cache</strong><span>${cacheStatus}</span></div><div class="recordLine"><strong>Assignment history</strong><span>${completed} daily ${completed===1?'completion':'completions'}</span></div><div class="recordLine"><strong>Weekly rotation</strong><span>Week ${Math.ceil((Date.now()/86400000)/7)} · same daily seed for all players</span></div>`;}
+    if(dailyTarget){const assignment=dailyAssignment();const key=dailyKey();const record=state.dailyRecords[key];const reward=state.dailyRewards[key];const completed=Object.keys(state.dailyRecords).length;const streak=activeDailyStreak();const bestStreak=bestDailyStreak();const cacheStatus=reward?.claimed?'✓ Field cache deployed':reward?`$${reward.credits} ready next deployment`:`Complete for a $${DAILY_CACHE_CREDITS} opening cache`;dailyTarget.innerHTML=`<div class="recordLine${record?.id===assignment.id?' complete':''}"><strong>${assignment.title}</strong><span>${record?.id===assignment.id?'✓ Complete today':'Optional daily challenge'}</span></div><div class="recordLine"><strong>Directive</strong><span>${assignment.detail}</span></div><div class="recordLine${reward?' complete':''}"><strong>Opening field cache</strong><span>${cacheStatus}</span></div><div class="recordLine${streak?' complete':''}"><strong>Active streak</strong><span>${streak} ${streak===1?'day':'days'}</span></div><div class="recordLine"><strong>Best streak</strong><span>${bestStreak} ${bestStreak===1?'day':'days'}</span></div><div class="recordLine"><strong>Assignment history</strong><span>${completed} daily ${completed===1?'completion':'completions'}</span></div><div class="recordLine"><strong>Weekly rotation</strong><span>Week ${Math.ceil((Date.now()/86400000)/7)} · same daily seed for all players</span></div>`;}
   }
   const originalRenderProgress=UI.renderProgress.bind(UI);
   UI.renderProgress=function expeditionRenderProgress(){originalRenderProgress();renderExpeditionProgress();};
@@ -70,5 +87,5 @@
   function setDifficulty(value){if(!['scout','standard','veteran'].includes(value))return;state.difficulty=value;save();location.reload();}
   function injectOptions(){setReducedMotion(localStorage.getItem('jo-reduce-motion')==='1');}
   window.addEventListener('DOMContentLoaded',injectOptions);
-  window.__JO_EXPEDITION={state,difficulty,setDifficulty,setReducedMotion,dailyAssignment,claimDailyCache,DAILY_CACHE_CREDITS,challenge:{daily:state.daily,weekly:`W${Math.ceil((Date.now()/86400000)/7)}`}};
+  window.__JO_EXPEDITION={state,difficulty,setDifficulty,setReducedMotion,dailyAssignment,claimDailyCache,activeDailyStreak,bestDailyStreak,DAILY_CACHE_CREDITS,challenge:{daily:state.daily,weekly:`W${Math.ceil((Date.now()/86400000)/7)}`}};
 })();

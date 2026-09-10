@@ -469,6 +469,34 @@ test('a completed daily assignment grants its one-time opening field cache', asy
   expect(result.briefing).toContain('Field cache deployed');
 });
 
+test('daily briefing tracks active and best completion streaks', async ({ page }) => {
+  await page.addInitScript(() => {
+    const today = new Date();
+    const key = today.toISOString().slice(0, 10);
+    today.setUTCDate(today.getUTCDate() - 1);
+    const yesterday = today.toISOString().slice(0, 10);
+    localStorage.setItem('jurassic-outpost-expedition-v1', JSON.stringify({
+      dailyRecords: {
+        [yesterday]: { id: 'gatekeeper' },
+        [key]: { id: 'efficient' }
+      }
+    }));
+  });
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => ({
+    active: window.__JO_EXPEDITION.activeDailyStreak(),
+    best: window.__JO_EXPEDITION.bestDailyStreak(),
+    briefing: document.querySelector('#dailyAssignmentContent').textContent
+  }));
+
+  expect(result.active).toBe(2);
+  expect(result.best).toBe(2);
+  expect(result.briefing).toContain('Active streak2 days');
+  expect(result.briefing).toContain('Best streak2 days');
+});
+
 test('campaign rewards and after-action guidance are available', async ({ page }) => {
   await page.goto('/');
   await waitForReady(page);
