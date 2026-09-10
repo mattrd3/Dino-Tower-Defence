@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.11.6');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.11.7');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -399,6 +399,36 @@ test('dilophosaur healing uses a reliable cooldown and only heals damaged nearby
 
   expect(result.after).toBe(result.before + 7);
   expect(result.nextHealAt).toBeGreaterThan(result.now);
+});
+
+test('Triceratops shields recharge only after a damage-free window', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.activeWaves = 1;
+    state.queue = ['trike'];
+    scene.spawn(1000);
+    const trike = scene.enemies[0];
+    trike.update(16);
+    const fullShield = trike.shield;
+    trike.damage(100, 'pierce', 0);
+    const afterHit = trike.shield;
+    const lockedUntil = trike.shieldRegenAt;
+    trike.update(400);
+    const whileLocked = trike.shield;
+    trike.shieldRegenAt = 0;
+    trike.update(400);
+    return { fullShield, afterHit, whileLocked, afterRecovery: trike.shield, lockedUntil, now: scene.time.now };
+  });
+
+  expect(result.afterHit).toBeLessThan(result.fullShield);
+  expect(result.whileLocked).toBe(result.afterHit);
+  expect(result.afterRecovery).toBeGreaterThan(result.whileLocked);
+  expect(result.lockedUntil).toBeGreaterThan(result.now);
 });
 
 test('Rex Alpha roar applies a surge once per support cooldown', async ({ page }) => {

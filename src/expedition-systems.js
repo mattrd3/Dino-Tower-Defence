@@ -49,7 +49,7 @@
   const originalUpgrade = GameScene.prototype.upgradeSelected;
   GameScene.prototype.upgradeSelected = function expeditionUpgrade(){ const t=STATE.selected; const levelBefore=t?.level||0; if(t?.type==='cannon'&&mapConfig().modifier?.cannonUpgrade){const original=t.upgradeCost;t.upgradeCost=()=>Math.round(original.call(t)*.9); originalUpgrade.call(this);t.upgradeCost=original;}else originalUpgrade.call(this); if(t&&t.level>levelBefore)STATE.runStats.upgrades++; };
   const originalEnemy = Enemy.prototype.damage;
-  Enemy.prototype.damage = function expeditionDamage(amount,type,slow){ if(this.shield>0){const absorbed=Math.min(this.shield,amount*.65);this.shield-=absorbed;amount-=absorbed;if(absorbed)this.scene.floatText(this.x,this.y-42,'SHIELD',0x9fdcff);} originalEnemy.call(this,amount,type,slow); };
+  Enemy.prototype.damage = function expeditionDamage(amount,type,slow){ if(this.shield>0){const absorbed=Math.min(this.shield,amount*.65);this.shield-=absorbed;amount-=absorbed;this.shieldRegenAt=this.scene.time.now+2200;if(absorbed)this.scene.floatText(this.x,this.y-42,'SHIELD',0x9fdcff);} originalEnemy.call(this,amount,type,slow); };
   const originalKill = Enemy.prototype.kill;
   Enemy.prototype.kill = function expeditionKill(){if(this.alive){STATE.runStats.kills++;STATE.runStats.score+=Math.round(this.def.reward*10);if(this.elite)state.achievements.eliteHunter=(state.achievements.eliteHunter||0)+1;if(this.type==='rex')state.achievements.alphaBreaker=true;save();}originalKill.call(this);};
   const originalBreach = Enemy.prototype.breach;
@@ -57,7 +57,8 @@
   const originalEnemyUpdate = Enemy.prototype.update;
   Enemy.prototype.update = function expeditionEnemyUpdate(delta){
     const m=mapConfig().modifier||{};
-    if(this.type==='trike'&&!this.behaviourReady){this.shield=Math.round(this.maxHp*.2);this.behaviourReady=true;}
+    if(this.type==='trike'&&!this.behaviourReady){this.maxShield=Math.round(this.maxHp*.2);this.shield=this.maxShield;this.shieldRegenAt=this.scene.time.now+2200;this.behaviourReady=true;}
+    if(this.type==='trike'&&this.alive&&this.shield<this.maxShield&&this.scene.time.now>=this.shieldRegenAt){this.shield=Math.min(this.maxShield,this.shield+Math.max(1,Math.round(delta*.018)));}
     if(this.type==='raptor'&&!this.behaviourReady){this.sprintUntil=this.scene.time.now+1400;this.behaviourReady=true;}
     if(this.type==='dilo'&&this.alive){const now=this.scene.time.now;if(this.nextHealAt===undefined)this.nextHealAt=now+1700;else if(now>=this.nextHealAt){let healed=0;this.scene.enemies.forEach(e=>{if(e.alive&&e!==this){const dx=e.x-this.x,dy=e.y-this.y;if(dx*dx+dy*dy<110*110&&e.hp<e.maxHp){e.hp=Math.min(e.maxHp,e.hp+7);healed++;}}});this.nextHealAt=now+1700;if(healed)this.scene.floatText(this.x,this.y-70,`PACK HEAL · ${healed}`,0xf2b8ff);}}
     if(this.type==='rex'&&this.alive){const now=this.scene.time.now;if(this.nextRoarAt===undefined)this.nextRoarAt=now+6500;else if(now>=this.nextRoarAt){this.scene.enemies.forEach(e=>{if(e.alive)e.surgeUntil=now+1200;});this.nextRoarAt=now+6500;this.scene.floatText(this.x,this.y-70,'ALPHA ROAR',0xff886e);}}
