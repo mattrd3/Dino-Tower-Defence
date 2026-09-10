@@ -35,15 +35,13 @@ npm test
 npm audit --omit=dev
 ```
 
-## Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-Create a new GitHub repo, for example `jurassic-outpost`, and add these files at the repo root.
+The production release is a static Cloudflare Worker deployment. Build the minimal runtime package, then publish it with Wrangler:
 
-Recommended Cloudflare Pages settings:
+```powershell
+npm run build
+npx wrangler deploy
+```
 
-- Framework preset: None
-- Build command: `exit 0`
-- Build output directory: `/`
-- Production branch: `main`
-
-The app will then load from the Pages project root.
+The deploy uploads only `dist/`—the game shell, local Phaser runtime, source modules, artwork, and PWA files. Tests, release notes, and development dependencies are excluded.

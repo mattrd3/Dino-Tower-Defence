@@ -21,7 +21,10 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Build production package
+        run: npm run build
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
