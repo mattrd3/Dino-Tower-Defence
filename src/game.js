@@ -106,7 +106,7 @@ const DINO_TEXTURES = {
 };
 const PERFORMANCE_LIMITS = {labels:20,effects:72,projectiles:32,longFrameMs:100,enemyBucketPadding:1,visualHitCooldown:90,hpRefreshMs:70};
 const PERF = {
-  version:'0.12.4',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
+  version:'0.12.5',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
   skippedLabels:0,skippedEffects:0,skippedProjectiles:0,skippedHitVisuals:0,uiRenders:0,batchedUiRequests:0,recent:[],
   maxEnemies:0,maxTargetCandidates:0,enemyCompactions:0,frames:0,avgFrameMs:0,lastFrameMs:0,maxActiveEffects:0,maxActiveProjectiles:0
 };

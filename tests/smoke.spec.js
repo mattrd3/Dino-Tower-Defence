@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.4');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.5');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -957,6 +957,22 @@ test('a new sector score is called out on campaign completion', async ({ page })
     return document.querySelector('#completionRecord')?.textContent;
   });
   expect(result).toContain('NEW SECTOR SCORE · 420');
+});
+
+test('completed waves persist the sector high score', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    const progress = window.__JO_DEBUG.PROGRESS;
+    window.__JO_DEBUG.resetRun();
+    state.wave = 1; state.activeWaves = 1;
+    state.runStats = { startedAt: Date.now(), kills: 4, towersBuilt: 2, upgrades: 0, leaks: 0, score: 340 };
+    scene.allWavesComplete();
+    return progress.bestByMap[state.mapId]?.bestScore;
+  });
+  expect(result).toBeGreaterThanOrEqual(340);
 });
 
 test('mobile portrait layout keeps controls reachable', async ({ browser }) => {
