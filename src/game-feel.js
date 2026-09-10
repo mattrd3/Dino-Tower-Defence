@@ -38,9 +38,12 @@
   function attachWaveFeel() {
     const start = $('startWave');
     if (!start) return;
+    start.addEventListener('pointerdown', () => {
+      start.dataset.wasEarlyLaunch = String(STATE.activeWaves > 0);
+    });
     start.addEventListener('click', () => {
       pulse(document.body, 'feel-wave');
-      toast(start.textContent.includes('EARLY') ? 'Next wave launched early' : 'Wave launched', 'wave');
+      toast(start.dataset.wasEarlyLaunch === 'true' ? 'Next wave launched early' : 'Wave launched', 'wave');
     });
   }
 

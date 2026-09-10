@@ -1,7 +1,6 @@
 (() => {
   const CAMPAIGN_WAVES = WAVES.length;
   const ENDLESS_CAP = 999;
-  STATE.maxWaves = ENDLESS_CAP;
 
   function survivalLevelFor(nextWaveNumber) {
     return Math.max(0, nextWaveNumber - CAMPAIGN_WAVES);
@@ -41,7 +40,14 @@
     const survivalLevel = survivalLevelFor(STATE.wave);
     if (this.wave) this.wave.textContent = survivalLevel > 0 ? `S${survivalLevel}` : `${STATE.wave}/10`;
     if (this.status && survivalLevel > 0 && !STATE.over) this.status.textContent = STATE.activeWaves > 0 ? 'Survival' : 'Ready';
-    if (this.start && !STATE.over) this.start.textContent = STATE.activeWaves > 0 ? 'LAUNCH NEXT SURVIVAL WAVE' : (survivalLevel > 0 ? 'START SURVIVAL WAVE' : 'START NEXT WAVE');
+    if (this.start && !STATE.over) {
+      const finalCampaignActive = STATE.wave === CAMPAIGN_WAVES && STATE.activeWaves > 0;
+      this.start.disabled = finalCampaignActive || STATE.wave >= ENDLESS_CAP;
+      if (finalCampaignActive) this.start.textContent = 'FINAL WAVE IN PROGRESS';
+      else if (survivalLevel > 0) this.start.textContent = STATE.activeWaves > 0 ? 'LAUNCH NEXT SURVIVAL WAVE' : 'START SURVIVAL WAVE';
+      else if (STATE.wave === CAMPAIGN_WAVES) this.start.textContent = 'START SURVIVAL WAVE';
+      else this.start.textContent = STATE.activeWaves > 0 ? 'LAUNCH NEXT WAVE EARLY' : 'START NEXT WAVE';
+    }
   };
 
   UI.renderPreview = function patchedPreview() {
@@ -50,18 +56,21 @@
     const def = survivalLevel > 0 ? survivalWave(nextWaveNumber) : WAVES[Math.min(STATE.wave, WAVES.length - 1)];
     if (this.previewTitle) this.previewTitle.textContent = survivalLevel > 0 ? `Survival Wave ${survivalLevel}` : `Next: Wave ${nextWaveNumber}`;
     if (!this.previewList) return;
+    const signature = `${nextWaveNumber}|${STATE.activeWaves}|${ensureProgressShape().bestWave || 0}`;
+    if (this._endlessPreviewSignature === signature) return;
+    this._endlessPreviewSignature = signature;
     this.previewList.innerHTML = '';
     Object.entries(def || {}).forEach(([type, count]) => {
       const span = document.createElement('span');
       span.className = 'pill ' + (type === 'rex' ? 'boss' : '');
-      span.textContent = `${ENEMIES[type].name} x${count}${survivalLevel > 0 ? ' · escalating' : ' · tougher'}`;
+      span.textContent = `${ENEMIES[type].name} x${count} · ${enemyIntel(type)}${survivalLevel > 0 ? ' · escalating' : ''}`;
       this.previewList.appendChild(span);
     });
     const rec = ensureProgressShape();
     if (this.previewHint) {
       this.previewHint.textContent = survivalLevel > 0
-        ? `Endless mode. Best on this map: S${rec.bestWave || 0}. Enemy caps protect mobile performance.`
-        : `${nextUnlockText()} Clear Wave 10 to enter Endless Survival.`;
+        ? `${recommendedResponse(def)} Best on this map: S${rec.bestWave || 0}.`
+        : recommendedResponse(def);
     }
   };
 
@@ -78,10 +87,41 @@
   function markCampaignComplete() {
     if (!PROGRESS.stars) PROGRESS.stars = {};
     if (!PROGRESS.unlocked) PROGRESS.unlocked = ['jungle'];
-    if (!PROGRESS.unlocked.includes('canyon')) PROGRESS.unlocked.push('canyon');
-    if (!PROGRESS.unlocked.includes('marsh')) PROGRESS.unlocked.push('marsh');
+    const next = nextMap();
+    if (next && !PROGRESS.unlocked.includes(next.id)) PROGRESS.unlocked.push(next.id);
     PROGRESS.stars[STATE.mapId] = Math.max(PROGRESS.stars[STATE.mapId] || 0, rating());
     saveProgress();
+  }
+
+  function showLevelComplete() {
+    const panel = document.getElementById('levelCompletePanel');
+    const next = nextMap();
+    document.getElementById('levelCompleteTitle').textContent = `${mapName()} Complete`;
+    document.getElementById('completionStars').textContent = '★'.repeat(rating());
+    const run = STATE.runStats || {};
+    const seconds = Math.max(0, Math.round((Date.now() - (run.startedAt || Date.now())) / 1000));
+    const report = `Run: ${run.score || 0} score · ${run.kills || 0} contained · ${run.towersBuilt || 0} towers · ${run.upgrades || 0} upgrades · ${run.leaks || 0} leaks · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}.`;
+    document.getElementById('completionSummary').textContent = `${next ? `${next.name} is unlocked. Continue the expedition or hold this sector in Survival.` : 'The campaign is secure. Hold this sector in Survival while the next chapter is prepared.'} ${report}`;
+    document.getElementById('storyTeaser').textContent = STORY_BEATS[Math.min(MAPS.findIndex(map => map.id === STATE.mapId) + 1, STORY_BEATS.length - 1)];
+    const nextButton = document.getElementById('nextLevelBtn');
+    nextButton.textContent = next ? `CONTINUE TO ${next.name.toUpperCase()}` : 'CAMPAIGN COMPLETE';
+    nextButton.disabled = !next;
+    nextButton.onclick = () => {
+      if (!next) return;
+      PROGRESS.currentMap = next.id;
+      STATE.mapId = next.id;
+      saveProgress();
+      window.location.reload();
+    };
+    document.getElementById('survivalModeBtn').onclick = () => {
+      panel.classList.add('hidden');
+      STATE.paused = false;
+      STATE.over = false;
+      UI.log('Survival unlocked. Reinforce the sector, then launch Survival Wave 1.');
+      UI.render();
+    };
+    STATE.paused = true;
+    panel.classList.remove('hidden');
   }
 
   GameScene.prototype.startWave = function patchedStartWave() {
@@ -101,9 +141,10 @@
     updateProgress();
     recordSurvivalProgress();
     if (STATE.wave === 6) UI.log('Elite variants now detected.');
-    if (STATE.wave === 10 || survivalLevel % 5 === 0) this.bossWarning();
+    if (STATE.wave === CAMPAIGN_WAVES || (survivalLevel > 0 && survivalLevel % 5 === 0)) this.bossWarning();
     UI.log(survivalLevel > 0 ? `Survival Wave ${survivalLevel} launched.` : `Wave ${STATE.wave} launched.`);
     UI.render();
+    this.advanceTutorial?.('wave');
   };
 
   GameScene.prototype.allWavesComplete = function patchedAllWavesComplete() {
@@ -115,11 +156,22 @@
     if (STATE.wave >= CAMPAIGN_WAVES) {
       markCampaignComplete();
       recordSurvivalProgress();
-      UI.log(survivalLevel > 0 ? `Survival Wave ${survivalLevel} cleared. Best saved.` : 'Campaign cleared. Endless Survival unlocked.');
+      UI.log(survivalLevel > 0 ? `Survival Wave ${survivalLevel} cleared. Best saved.` : 'Campaign cleared. Choose the next sector or Survival.');
+      if (survivalLevel === 0) showLevelComplete();
     } else {
       UI.log(`Area clear. ${nextUnlockText()} Elite takedowns: ${STATE.elitesDefeated}.`);
     }
     UI.render();
     this.highlightPads();
   };
+
+  GameScene.prototype.refreshInMapHud = function patchedInMapHud() {
+    if (!this.hudCredits) return;
+    const survivalLevel = survivalLevelFor(STATE.wave);
+    this.hudCredits.setText(`CREDITS ${STATE.credits}`);
+    this.hudLives.setText(`LIVES ${STATE.lives}`);
+    this.hudWave.setText(survivalLevel > 0 ? `SURVIVAL S${survivalLevel}` : `WAVE ${STATE.wave}/${CAMPAIGN_WAVES}`);
+  };
+
+  window.__JO_MODE = { CAMPAIGN_WAVES, ENDLESS_CAP, survivalLevelFor };
 })();

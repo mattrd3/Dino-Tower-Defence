@@ -12,12 +12,14 @@
     const how = byId('howBtn');
     const howText = byId('howText');
 
-    if (overlay && navigator.webdriver) {
+    const seen = localStorage.getItem('jurassic-outpost-title-v1') === 'seen';
+    if (overlay && (navigator.webdriver || seen)) {
       overlay.classList.add('hidden');
     }
 
     if (play && overlay) {
       play.addEventListener('click', () => {
+        localStorage.setItem('jurassic-outpost-title-v1', 'seen');
         overlay.classList.add('hidden');
         document.body.classList.remove('panel-collapsed');
         setTimeout(relayoutGame, 80);
@@ -67,11 +69,36 @@
     });
   }
 
+  function initKeyboardControls() {
+    window.addEventListener('keydown', event => {
+      if (event.target.matches('input,select,textarea')) return;
+      if (event.key === ' ' && !event.repeat) { event.preventDefault(); byId('pauseBtn')?.click(); }
+      if (event.key.toLowerCase() === 's' && !event.repeat) byId('speedBtn')?.click();
+    });
+  }
+
+  function initInfoSheets() {
+    const sheets = [...document.querySelectorAll('.infoSheet')];
+    const open = id => {
+      sheets.forEach(sheet => sheet.classList.add('hidden'));
+      byId(id)?.classList.remove('hidden');
+    };
+    const closeAll = () => sheets.filter(sheet => sheet.id !== 'levelCompletePanel').forEach(sheet => sheet.classList.add('hidden'));
+
+    byId('missionBtn')?.addEventListener('click', () => open('missionPanel'));
+    byId('mapBtn')?.addEventListener('click', () => open('mapPanel'));
+    document.querySelectorAll('[data-close-sheet]').forEach(button => button.addEventListener('click', closeAll));
+    sheets.forEach(sheet => sheet.addEventListener('pointerdown', event => { if (event.target === sheet) closeAll(); }));
+    window.addEventListener('keydown', event => { if (event.key === 'Escape') closeAll(); });
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     initTitleOverlay();
     initMobilePanel();
     initOrientationHandling();
+    initKeyboardControls();
     initSafeMapSwitching();
+    initInfoSheets();
     setTimeout(relayoutGame, 120);
   });
 })();

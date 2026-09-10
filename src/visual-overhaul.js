@@ -18,57 +18,11 @@
     function installTowerDecorators() {
       if (typeof Tower === 'undefined' || Tower.__safeVisualOverhaul) return;
       Tower.__safeVisualOverhaul = true;
-      const originalDraw = Tower.prototype.draw;
       const originalFire = Tower.prototype.fire;
-      const originalUpgrade = Tower.prototype.upgrade;
-
-      Tower.prototype.draw = function visualDrawWrapper() {
-        originalDraw.call(this);
-        safe(() => {
-          const scene = this.scene;
-          const x = this.x, y = this.y;
-          const color = this.def.color;
-          const barrel = this.def.barrel || rim;
-          this.parts = this.parts || [];
-
-          const shadow = scene.add.ellipse(x, y + 26, 82, 24, 0x000000, 0.22);
-          const ring = scene.add.circle(x, y, 42, color, 0.035).setStrokeStyle(2, color, 0.2);
-          const core = scene.add.circle(x, y - 2, 8, barrel, 0.75).setStrokeStyle(1, dark, 0.45);
-          const plate = scene.add.rectangle(x, y + 23, 44, 10, 0x40584d, 0.7).setStrokeStyle(1, dark, 0.4);
-          this.parts.push(shadow, ring, core, plate);
-          this.visualCore = core;
-
-          if (this.type === 'ranger') {
-            this.parts.push(scene.add.rectangle(x + 42, y - 20, 13, 11, 0xeafaff, 0.76).setStrokeStyle(1, dark, 0.35));
-            this.parts.push(scene.add.circle(x - 11, y - 24, 6, 0x102019, 0.9).setStrokeStyle(2, barrel, 0.6));
-          }
-          if (this.type === 'cannon') {
-            this.parts.push(scene.add.circle(x + 48, y - 19, 14, 0xffefd4, 0.18).setStrokeStyle(1, barrel, 0.25));
-            this.parts.push(scene.add.rectangle(x - 18, y - 5, 18, 12, 0x2b2118, 0.62).setStrokeStyle(1, barrel, 0.4));
-          }
-          if (this.type === 'cryo') {
-            this.parts.push(scene.add.circle(x, y - 5, 38, color, 0.07).setStrokeStyle(2, barrel, 0.2));
-            this.parts.push(scene.add.rectangle(x - 25, y - 6, 20, 7, barrel, 0.42).setRotation(0.35));
-            this.parts.push(scene.add.rectangle(x + 25, y - 6, 20, 7, barrel, 0.42).setRotation(-0.35));
-          }
-        });
-      };
 
       Tower.prototype.fire = function visualFireWrapper(target, enemies) {
-        safe(() => {
-          if (this.barrel) this.scene.tweens.add({ targets: this.barrel, scaleX: 0.84, yoyo: true, duration: 80 });
-          if (this.visualCore) this.scene.tweens.add({ targets: this.visualCore, scale: 1.35, alpha: 1, yoyo: true, duration: 90 });
-        });
+        safe(() => window.JOSettingsSound?.play?.(this.type));
         return originalFire.call(this, target, enemies);
-      };
-
-      Tower.prototype.upgrade = function visualUpgradeWrapper() {
-        const result = originalUpgrade.call(this);
-        safe(() => {
-          if (this.levelBadge) this.levelBadge.setText(this.level >= 5 ? 'MAX' : `L${this.level}`);
-          this.scene.tweens.add({ targets: (this.parts || []).filter(Boolean), scaleX: '+=0.025', scaleY: '+=0.025', yoyo: true, duration: 120 });
-        });
-        return result;
       };
     }
 
@@ -81,6 +35,13 @@
       Enemy.prototype.draw = function visualEnemyDrawWrapper() {
         originalDraw.call(this);
         safe(() => {
+          if (this.artSprite) {
+            if (this.elite) {
+              const aura = addToGroup(this.group, this.scene.add.circle(this.x, this.y, (this.drawSize || 16) * 1.65, 0xffd86d, 0.055).setStrokeStyle(2, 0xffd86d, 0.2).setDepth(5));
+              this.visualExtras = { eliteAura: aura };
+            }
+            return;
+          }
           const s = this.drawSize || this.def.size || 16;
           const scene = this.scene;
           const d = this.def;

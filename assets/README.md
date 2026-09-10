@@ -1,6 +1,7 @@
 # Jurassic Outpost Assets
 
-This folder prepares the project for a proper asset pipeline.
+This folder contains the production asset pipeline introduced for the v0.5
+Jungle Perimeter vertical slice.
 
 Planned structure:
 
@@ -14,4 +15,10 @@ Planned structure:
 - ui/
 - maps/
 
-Future MVPs will migrate generated Phaser primitives into reusable assets and sprite sheets.
+The five `*-v05.png` dinosaur masters are transparent, 512 × 384 runtime
+assets derived from high-resolution source renders. Phaser preloads them under
+the `dino-*` texture keys. Preserve the aspect ratio and transparent padding
+when producing animation frames.
+
+`ui/` contains the PWA and store-icon direction. Source art and prompt details
+are recorded in `V0_5_RELEASE_NOTES.md`.

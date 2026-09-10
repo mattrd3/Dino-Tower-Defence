@@ -1,22 +1,39 @@
 # Jurassic Outpost
 
-A standalone Phaser-based browser tower defense MVP.
+A Phaser-based dinosaur tower-defence game. v0.10.4 delivers a ten-sector campaign, Endless Survival, illustrated mission story cards, local production assets, offline/PWA support, accessibility options, and performance diagnostics. Jungle Perimeter is the publication-quality vertical slice and production template for future sectors.
 
 ## What is included
 
 - `index.html` — the complete playable MVP
-- Phaser loaded from CDN
+- Phaser bundled locally for reliable loading and offline support
 - Jungle Perimeter map
-- 3 tower types: Ranger, Cannon, Cryo
+- 3 visually distinct tower types: Ranger, Cannon, Cryo
 - 5 enemy types: Compy, Raptor, Triceratops, Dilophosaur, Rex Alpha
-- 10 waves
+- 10 campaign waves followed by Endless Survival
+- Production dinosaur artwork for all five enemy classes
+- Illustrated field-journal briefing and first-run interactive tutorial
+- Distinct weapon, impact, frost, defeat and breach feedback
+- Installable PWA manifest, offline fallback and app-icon direction
+- A $275 opening budget that rewards choosing an early Ranger/Cannon/Ranger loadout before the full toolkit becomes affordable
 - Credits, lives, upgrades, selling, pause and speed controls
 
 ## Run locally
 
-Open `index.html` in a browser.
+Install dependencies, then run the local Vite server:
 
-Because Phaser is loaded from CDN, you need an internet connection.
+```powershell
+npm install
+npm start
+```
+
+The production runtime has no third-party CDN dependency.
+
+## Verify
+
+```powershell
+npm test
+npm audit --omit=dev
+```
 
 ## Cloudflare Pages
 

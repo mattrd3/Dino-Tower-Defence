@@ -1,0 +1,125 @@
+(() => {
+  const REWARDS = {
+    jungle: { name: 'Long-range optics', detail: 'Rangers gain +12 range.', rangerRange: 12 },
+    canyon: { name: 'Salvage protocol', detail: 'Start each run with +35 credits.', startingCredits: 35 },
+    marsh: { name: 'Coolant reserve', detail: 'Cryo towers gain +10 range.', cryoRange: 10 }
+  };
+
+  function rewardFor(mapId) { return REWARDS[mapId]; }
+  function earnedRewards() { return Object.keys(PROGRESS.rewards || {}).filter(id => PROGRESS.rewards[id]); }
+  function rewardSummary() { return earnedRewards().map(id => REWARDS[id]?.name).filter(Boolean).join(' · ') || 'Clear sectors to unlock expedition perks.'; }
+  function grantReward(mapId) {
+    const reward = rewardFor(mapId);
+    if (!reward || PROGRESS.rewards?.[mapId]) return null;
+    PROGRESS.rewards ||= {};
+    PROGRESS.rewards[mapId] = true;
+    saveProgress();
+    return reward;
+  }
+
+  const originalCreate = GameScene.prototype.create;
+  GameScene.prototype.create = function readinessCreate() {
+    originalCreate.call(this);
+    const rewards = earnedRewards().map(id => REWARDS[id]);
+    const credits = rewards.reduce((total, reward) => total + (reward.startingCredits || 0), 0);
+    if (credits) STATE.credits += credits;
+  };
+
+  const originalBuildTower = GameScene.prototype.buildTower;
+  GameScene.prototype.buildTower = function readinessBuildTower(pad) {
+    const count = this.towers.length;
+    originalBuildTower.call(this, pad);
+    const tower = this.towers[count];
+    if (!tower) return;
+    const rewards = earnedRewards().map(id => REWARDS[id]);
+    const bonus = rewards.reduce((total, reward) => total + (tower.type === 'ranger' ? reward.rangerRange || 0 : tower.type === 'cryo' ? reward.cryoRange || 0 : 0), 0);
+    if (bonus) {
+      tower.range += bonus;
+      tower.rangeCircle.setRadius(tower.range);
+    }
+  };
+
+  const originalAllWavesComplete = GameScene.prototype.allWavesComplete;
+  GameScene.prototype.allWavesComplete = function readinessComplete() {
+    const wasCampaignFinale = STATE.wave === 10;
+    originalAllWavesComplete.call(this);
+    if (!wasCampaignFinale) return;
+    const reward = grantReward(STATE.mapId);
+    if (reward) {
+      const summary = document.getElementById('completionSummary');
+      if (summary) summary.textContent += ` Reward unlocked: ${reward.name}.`;
+      UI.log(`${reward.name} unlocked — ${reward.detail}`);
+    }
+  };
+
+  const originalRenderMaps = UI.renderMaps.bind(UI);
+  UI.renderMaps = function readinessRenderMaps() {
+    originalRenderMaps();
+    if (!this.mapList) return;
+    [...this.mapList.children].forEach((item, index) => {
+      const map = MAPS[index];
+      const unlocked = (PROGRESS.unlocked || []).includes(map.id);
+      item.classList.toggle('mapLocked', !unlocked);
+      item.classList.toggle('mapCurrent', STATE.mapId === map.id);
+      const reward = rewardFor(map.id);
+      item.title = unlocked ? `${mapConfigFor(map.id).modifier?.name || 'Sector modifier'}${reward ? ` · Reward: ${reward.name}` : ''}` : 'Clear the prior sector to unlock.';
+      if (reward && PROGRESS.rewards?.[map.id] && !item.textContent.includes('✓ PERK')) item.textContent += '  ✓ PERK';
+    });
+  };
+  function mapConfigFor(id) { return MAP_CONFIG[id] || MAP_CONFIG.jungle; }
+
+  const originalRenderProgress = UI.renderProgress.bind(UI);
+  UI.renderProgress = function readinessRenderProgress() {
+    originalRenderProgress();
+    if (this.campaignNext) {
+      const modifier = mapConfig().modifier;
+      this.campaignNext.textContent = `${modifier?.name || 'Sector conditions'}: ${modifier?.detail || nextUnlockText()} Rewards: ${rewardSummary()}`;
+    }
+  };
+
+  const originalEndGame = GameScene.prototype.endGame;
+  GameScene.prototype.endGame = function readinessEndGame(win) {
+    originalEndGame.call(this, win);
+    if (win) return;
+    const breaches = STATE.breachTypes || {};
+    const top = Object.entries(breaches).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const advice = top === 'trike' ? 'Armoured Triceratops broke through: build Cannons near the final bends.'
+      : top === 'dilo' ? 'Toxic Dilophosaurs broke through: use Cryo control and focus fire.'
+      : top === 'raptor' ? 'Fast Raptors broke through: place Rangers on early pads.'
+      : 'Add a Ranger for fast targets, a Cannon for groups, and Cryo near the gate.';
+    const run = STATE.runStats || {};
+    const seconds = Math.max(0, Math.round((Date.now() - (run.startedAt || Date.now())) / 1000));
+    const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    const stats = `Wave ${STATE.wave}/10 · Score ${run.score || 0} · ${run.kills || 0} contained · ${run.towersBuilt || 0} towers · ${run.upgrades || 0} upgrades · ${run.leaks || 0} leaks · ${time}`;
+    const focus = run.towersBuilt < 2 ? 'Build earlier: one tower cannot cover the whole route.'
+      : run.upgrades === 0 ? 'Upgrade a key tower before the armoured waves arrive.'
+      : run.leaks >= 4 ? 'Shift Cryo toward the final bend to create more gate time.'
+      : 'Your line held for a while—use the Next Wave intel to counter the next threat type.';
+    showRunSummary('OUTPOST OVERRUN', stats, advice, false, focus);
+  };
+
+  const originalBreach = Enemy.prototype.breach;
+  Enemy.prototype.breach = function readinessBreach() {
+    STATE.breachTypes ||= {};
+    STATE.breachTypes[this.type] = (STATE.breachTypes[this.type] || 0) + 1;
+    const total = Object.values(STATE.breachTypes).reduce((sum, value) => sum + value, 0);
+    if (total === 3 && STATE.lives > this.def.damage) {
+      this.scene.tacticalAlert?.('GATE PRESSURE: ADD CRYO TO THE FINAL BEND', 0x9ef5ff);
+      UI.log('Gate pressure rising — slow the final bend, then focus fire.');
+    }
+    originalBreach.call(this);
+  };
+
+  function showRunSummary(title, stats, advice, win, focus = 'Review route coverage, then redeploy.') {
+    const panel = document.getElementById('runSummaryPanel');
+    if (!panel) return;
+    document.getElementById('runSummaryTitle').textContent = title;
+    document.getElementById('runSummaryStats').textContent = stats;
+    document.getElementById('runSummaryAdvice').textContent = advice;
+    document.getElementById('runSummaryFocus').textContent = focus;
+    panel.classList.remove('hidden');
+    document.getElementById('retryRunBtn').onclick = () => window.location.reload();
+  }
+
+  window.__JO_CAMPAIGN = { REWARDS, rewardSummary, showRunSummary };
+})();
