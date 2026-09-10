@@ -16,6 +16,35 @@
     saveProgress();
     return reward;
   }
+  const MEDALS = [
+    { id: 'perfect', name: 'Perfect perimeter', detail: 'Finish with all 20 lives.', earned: run => STATE.lives === 20 },
+    { id: 'lean', name: 'Lean command', detail: 'Finish with five or fewer towers.', earned: run => (run.towersBuilt || 0) <= 5 },
+    { id: 'veteran', name: 'Veteran builder', detail: 'Install three tower upgrades.', earned: run => (run.upgrades || 0) >= 3 }
+  ];
+  function recordMedals(mapId) {
+    const run = STATE.runStats || {};
+    PROGRESS.medals ||= {};
+    const earned = MEDALS.filter(medal => medal.earned(run)).map(medal => medal.id);
+    const existing = PROGRESS.medals[mapId] || [];
+    const fresh = earned.filter(id => !existing.includes(id));
+    PROGRESS.medals[mapId] = [...new Set([...existing, ...earned])];
+    saveProgress();
+    return { earned: fresh, total: PROGRESS.medals[mapId] };
+  }
+
+  function masterySummary(mapId) {
+    return `${(PROGRESS.medals?.[mapId] || []).length}/${MEDALS.length} mastery medals`;
+  }
+  function renderMedals(mapId) {
+    const target = document.getElementById('completionMedals');
+    if (!target) return;
+    const result = recordMedals(mapId);
+    target.innerHTML = MEDALS.map(medal => {
+      const earned = result.total.includes(medal.id);
+      const fresh = result.earned.includes(medal.id);
+      return `<div class="medalLine${earned ? ' earned' : ''}"><strong>${earned ? '★ ' : '○ '}${medal.name}</strong><span>${earned ? (fresh ? 'NEW' : 'Earned') : medal.detail}</span></div>`;
+    }).join('');
+  }
 
   const originalCreate = GameScene.prototype.create;
   GameScene.prototype.create = function readinessCreate() {
@@ -50,6 +79,7 @@
       if (summary) summary.textContent += ` Reward unlocked: ${reward.name}.`;
       UI.log(`${reward.name} unlocked — ${reward.detail}`);
     }
+    renderMedals(STATE.mapId);
   };
 
   const originalRenderMaps = UI.renderMaps.bind(UI);
@@ -73,7 +103,7 @@
     originalRenderProgress();
     if (this.campaignNext) {
       const modifier = mapConfig().modifier;
-      this.campaignNext.textContent = `${modifier?.name || 'Sector conditions'}: ${modifier?.detail || nextUnlockText()} Rewards: ${rewardSummary()}`;
+      this.campaignNext.textContent = `${modifier?.name || 'Sector conditions'}: ${modifier?.detail || nextUnlockText()} Rewards: ${rewardSummary()}. ${masterySummary(STATE.mapId)}.`;
     }
   };
 
@@ -121,5 +151,5 @@
     document.getElementById('retryRunBtn').onclick = () => window.location.reload();
   }
 
-  window.__JO_CAMPAIGN = { REWARDS, rewardSummary, showRunSummary };
+  window.__JO_CAMPAIGN = { REWARDS, MEDALS, rewardSummary, showRunSummary, renderMedals, masterySummary };
 })();

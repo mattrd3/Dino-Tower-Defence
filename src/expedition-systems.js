@@ -21,7 +21,7 @@
   const originalTower = GameScene.prototype.buildTower;
   GameScene.prototype.buildTower = function expeditionTower(pad){ const before=this.towers.length; originalTower.call(this,pad); const tower=this.towers[before]; if(!tower)return; STATE.runStats.towersBuilt++; const m=mapConfig().modifier||{}; if(tower.type==='ranger'){tower.range+=m.rangerRange||0;tower.rate*=m.rangerRate||1;tower.rangeCircle.setRadius(tower.range);} if(tower.type==='cryo'&&m.cryoRange){tower.range+=m.cryoRange;tower.rangeCircle.setRadius(tower.range);} };
   const originalUpgrade = GameScene.prototype.upgradeSelected;
-  GameScene.prototype.upgradeSelected = function expeditionUpgrade(){ const t=STATE.selected; if(t?.type==='cannon'&&mapConfig().modifier?.cannonUpgrade){const original=t.upgradeCost;t.upgradeCost=()=>Math.round(original.call(t)*.9); originalUpgrade.call(this);t.upgradeCost=original;}else originalUpgrade.call(this); if(t&&t.level>1)STATE.runStats.upgrades++; };
+  GameScene.prototype.upgradeSelected = function expeditionUpgrade(){ const t=STATE.selected; const levelBefore=t?.level||0; if(t?.type==='cannon'&&mapConfig().modifier?.cannonUpgrade){const original=t.upgradeCost;t.upgradeCost=()=>Math.round(original.call(t)*.9); originalUpgrade.call(this);t.upgradeCost=original;}else originalUpgrade.call(this); if(t&&t.level>levelBefore)STATE.runStats.upgrades++; };
   const originalEnemy = Enemy.prototype.damage;
   Enemy.prototype.damage = function expeditionDamage(amount,type,slow){ if(this.shield>0){const absorbed=Math.min(this.shield,amount*.65);this.shield-=absorbed;amount-=absorbed;if(absorbed)this.scene.floatText(this.x,this.y-42,'SHIELD',0x9fdcff);} originalEnemy.call(this,amount,type,slow); };
   const originalKill = Enemy.prototype.kill;

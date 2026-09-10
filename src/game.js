@@ -106,7 +106,7 @@ const DINO_TEXTURES = {
 };
 const PERFORMANCE_LIMITS = {labels:20,effects:72,projectiles:32,longFrameMs:100,enemyBucketPadding:1,visualHitCooldown:90,hpRefreshMs:70};
 const PERF = {
-  version:'0.10.4',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
+  version:'0.11.0',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
   skippedLabels:0,skippedEffects:0,skippedProjectiles:0,skippedHitVisuals:0,uiRenders:0,batchedUiRequests:0,recent:[],
   maxEnemies:0,maxTargetCandidates:0,enemyCompactions:0,frames:0,avgFrameMs:0,lastFrameMs:0,maxActiveEffects:0,maxActiveProjectiles:0
 };
@@ -150,7 +150,7 @@ const mapConfig = () => MAP_CONFIG[STATE.mapId] || MAP_CONFIG.jungle;
 const route = () => mapConfig().path;
 const padPositions = () => mapConfig().pads;
 
-function defaultProgress(){ return {schemaVersion:3,bestWave:0,eliteKills:0,currentMap:'jungle',unlocked:['jungle'],stars:{},storySeen:{},storyVersionByMap:{},bestByMap:{},survival:{},rewards:{},runs:0,lastPlayedAt:null}; }
+function defaultProgress(){ return {schemaVersion:4,bestWave:0,eliteKills:0,currentMap:'jungle',unlocked:['jungle'],stars:{},medals:{},storySeen:{},storyVersionByMap:{},bestByMap:{},survival:{},rewards:{},runs:0,lastPlayedAt:null}; }
 function normaliseProgress(progress){
   const next={...defaultProgress(),...(progress||{})};
   next.unlocked=Array.isArray(next.unlocked)&&next.unlocked.length?next.unlocked:['jungle'];
@@ -160,13 +160,15 @@ function normaliseProgress(progress){
   next.bestByMap=next.bestByMap&&typeof next.bestByMap==='object'?next.bestByMap:{};
   next.survival=next.survival&&typeof next.survival==='object'?next.survival:{};
   next.rewards=next.rewards&&typeof next.rewards==='object'?next.rewards:{};
+  next.medals=next.medals&&typeof next.medals==='object'?next.medals:{};
+  next.schemaVersion=4;
   next.bestWave=Number.isFinite(next.bestWave)?next.bestWave:0;
   next.eliteKills=Number.isFinite(next.eliteKills)?next.eliteKills:0;
   next.currentMap=MAP_CONFIG[next.currentMap]?next.currentMap:'jungle';
   return next;
 }
 function loadProgress(){ try{return normaliseProgress(JSON.parse(localStorage.getItem(SAVE_KEY)));}catch{return defaultProgress();} }
-function saveProgress(){ PROGRESS.schemaVersion=3; PROGRESS.lastPlayedAt=new Date().toISOString(); localStorage.setItem(SAVE_KEY,JSON.stringify(PROGRESS)); }
+function saveProgress(){ PROGRESS.schemaVersion=4; PROGRESS.lastPlayedAt=new Date().toISOString(); localStorage.setItem(SAVE_KEY,JSON.stringify(PROGRESS)); }
 function recordMapBest(){ if(!PROGRESS.bestByMap)PROGRESS.bestByMap={}; const rec=PROGRESS.bestByMap[STATE.mapId]||{bestWave:0,stars:0,eliteKills:0,plays:0}; rec.bestWave=Math.max(rec.bestWave||0,STATE.wave); rec.stars=Math.max(rec.stars||0,PROGRESS.stars?.[STATE.mapId]||0); rec.eliteKills=Math.max(rec.eliteKills||0,STATE.elitesDefeated); rec.lastPlayedAt=new Date().toISOString(); PROGRESS.bestByMap[STATE.mapId]=rec; }
 function rating(){ if(STATE.lives>=18)return 3; if(STATE.lives>=12)return 2; return 1; }
 function unlockNextMap(){ const i=MAPS.findIndex(m=>m.id===STATE.mapId); const next=MAPS[i+1]; if(next&&!PROGRESS.unlocked.includes(next.id))PROGRESS.unlocked.push(next.id); }

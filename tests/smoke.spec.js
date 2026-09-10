@@ -74,7 +74,7 @@ test('saved progress migrates to per-map records', async ({ page }) => {
     return JSON.parse(localStorage.getItem('jurassic-outpost-progress-v1'));
   });
 
-  expect(progress.schemaVersion).toBe(3);
+  expect(progress.schemaVersion).toBe(4);
   expect(progress.bestByMap.jungle.bestWave).toBeGreaterThanOrEqual(8);
   expect(progress.bestByMap.jungle.eliteKills).toBeGreaterThanOrEqual(4);
   expect(progress.storyVersionByMap).toEqual({});
@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.10.4');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.11.0');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -468,6 +468,30 @@ test('campaign rewards and after-action guidance are available', async ({ page }
   expect(result.summaryVisible).toBe(true);
   expect(result.advice).toContain('Cannons');
   await expect(page.getByTestId('run-summary-focus')).toContainText('Review route coverage');
+});
+
+test('campaign completion records and displays sector mastery medals', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.wave = 10;
+    state.activeWaves = 1;
+    state.lives = 20;
+    state.runStats = { towersBuilt: 4, upgrades: 3, kills: 0, leaks: 0, score: 0 };
+    scene.allWavesComplete();
+    return {
+      medals: JSON.parse(localStorage.getItem('jurassic-outpost-progress-v1')).medals.jungle,
+      panel: document.querySelector('#completionMedals').textContent
+    };
+  });
+
+  expect(result.medals).toEqual(expect.arrayContaining(['perfect', 'lean', 'veteran']));
+  expect(result.panel).toContain('Perfect perimeter');
+  expect(result.panel).toContain('Veteran builder');
 });
 
 test('desktop command rail keeps core controls visible without scrolling', async ({ page }) => {
