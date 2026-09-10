@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.11.9');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.0');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -269,6 +269,35 @@ test('tower roles prioritize their intended threat counters', async ({ page }) =
   });
 
   expect(result).toEqual(['raptor', 'rex', 'dilo']);
+});
+
+test('tower targeting switches when a higher-priority threat enters range', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.credits = 10000;
+    state.type = 'ranger';
+    scene.buildTower(scene.pads[0]);
+    const tower = scene.towers[0];
+    const compy = { type: 'compy', alive: true, x: tower.x + 20, y: tower.y, path: 2 };
+    const raptor = { type: 'raptor', alive: true, x: tower.x + 25, y: tower.y, path: 0 };
+    let candidates = [compy];
+    scene.targetCandidatesFor = () => candidates;
+    tower.cool = 999;
+    tower.targetScan = 0;
+    tower.update(16, candidates);
+    const firstTarget = tower.target?.type;
+    candidates = [compy, raptor];
+    tower.targetScan = 0;
+    tower.update(16, candidates);
+    return { firstTarget, secondTarget: tower.target?.type };
+  });
+
+  expect(result).toEqual({ firstTarget: 'compy', secondTarget: 'raptor' });
 });
 
 test('tower art stays compact on the battlefield', async ({ page }) => {

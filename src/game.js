@@ -106,7 +106,7 @@ const DINO_TEXTURES = {
 };
 const PERFORMANCE_LIMITS = {labels:20,effects:72,projectiles:32,longFrameMs:100,enemyBucketPadding:1,visualHitCooldown:90,hpRefreshMs:70};
 const PERF = {
-  version:'0.11.9',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
+  version:'0.12.0',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
   skippedLabels:0,skippedEffects:0,skippedProjectiles:0,skippedHitVisuals:0,uiRenders:0,batchedUiRequests:0,recent:[],
   maxEnemies:0,maxTargetCandidates:0,enemyCompactions:0,frames:0,avgFrameMs:0,lastFrameMs:0,maxActiveEffects:0,maxActiveProjectiles:0
 };
@@ -267,7 +267,7 @@ class Tower {
   aimAt(target){ if(!target)return; const a=Phaser.Math.Angle.Between(this.x,this.y,target.x,target.y); if(this.turret&&this.type!=='cryo')this.turret.setRotation(a+Math.PI/2); if(this.barrel&&this.type!=='cryo')this.barrel.setRotation(a); }
   targetPriority(enemy){const priorities={ranger:{raptor:4,compy:2},cannon:{rex:5,trike:4},cryo:{dilo:5,rex:4,trike:2}};return priorities[this.type]?.[enemy.type]||0;}
   chooseTarget(candidates,rangeSq){let chosen=null,best=-Infinity;candidates.forEach(enemy=>{if(!enemy.alive)return;const dx=this.x-enemy.x,dy=this.y-enemy.y,distSq=dx*dx+dy*dy;if(distSq>rangeSq)return;const score=this.targetPriority(enemy)*10000+(enemy.path||0)*100-distSq/Math.max(1,rangeSq);if(score>best){best=score;chosen=enemy;}});return chosen;}
-  update(delta,enemies){ this.cool-=delta*STATE.speed; this.targetScan-=delta; const rangeSq=this.range*this.range; if(this.target){const dx=this.x-this.target.x,dy=this.y-this.target.y;if(!this.target.alive||dx*dx+dy*dy>rangeSq)this.target=null;} if(!this.target&&this.targetScan<=0){const candidates=this.scene.targetCandidatesFor(this); PERF.maxTargetCandidates=Math.max(PERF.maxTargetCandidates,candidates.length); this.target=this.chooseTarget(candidates,rangeSq);this.targetScan=STATE.speed>=3?120:95;} const target=this.target; this.aimAt(target); if(this.cool>0||!target)return; this.cool=this.rate; this.fire(target,enemies); }
+  update(delta,enemies){ this.cool-=delta*STATE.speed; this.targetScan-=delta; const rangeSq=this.range*this.range; if(this.target){const dx=this.x-this.target.x,dy=this.y-this.target.y;if(!this.target.alive||dx*dx+dy*dy>rangeSq)this.target=null;} if(this.targetScan<=0){const candidates=this.scene.targetCandidatesFor(this); PERF.maxTargetCandidates=Math.max(PERF.maxTargetCandidates,candidates.length);const preferred=this.chooseTarget(candidates,rangeSq);if(preferred)this.target=preferred;this.targetScan=STATE.speed>=3?120:95;} const target=this.target; this.aimAt(target); if(this.cool>0||!target)return; this.cool=this.rate; this.fire(target,enemies); }
   fire(target,enemies){this.scene.launchProjectile(this,target,()=>this.hit(target,enemies));}
   hit(target,enemies){ if(this.def.splash){ const splash=this.def.splash*(mapConfig().modifier?.cannonSplash||1); this.scene.pulse(target.x,target.y,this.def.color,splash); const splashSq=splash*splash; enemies.forEach(e=>{const dx=target.x-e.x,dy=target.y-e.y;if(e.alive&&dx*dx+dy*dy<=splashSq)e.damage(this.damage,this.def.type,0);}); } else target.damage(this.damage,this.def.type,this.def.slow||0); }
 }

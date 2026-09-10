@@ -1,6 +1,6 @@
 # Jurassic Outpost
 
-A Phaser-based dinosaur tower-defence game. v0.11.9 delivers a ten-sector campaign, Endless Survival, illustrated mission story cards, local production assets, offline/PWA support, accessibility options, performance diagnostics, persistent sector-mastery medals with pre-deployment planning, rewarding daily field assignments, completion streak tracking, campaign-wide mastery records, reliable enemy support abilities, true Raptor opening sprints, recoverable Triceratops shields with a live shield bar, and role-aware tower targeting. Jungle Perimeter is the publication-quality vertical slice and production template for future sectors.
+A Phaser-based dinosaur tower-defence game. v0.12.0 delivers a ten-sector campaign, Endless Survival, illustrated mission story cards, local production assets, offline/PWA support, accessibility options, performance diagnostics, persistent sector-mastery medals with pre-deployment planning, rewarding daily field assignments, completion streak tracking, campaign-wide mastery records, reliable enemy support abilities, true Raptor opening sprints, recoverable Triceratops shields with a live shield bar, and adaptive role-aware tower targeting. Jungle Perimeter is the publication-quality vertical slice and production template for future sectors.
 
 ## What is included
 
