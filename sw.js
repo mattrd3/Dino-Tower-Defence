@@ -1,4 +1,4 @@
-const CACHE = 'jurassic-outpost-v0.11.3';
+const CACHE = 'jurassic-outpost-v0.11.4';
 const CORE = [
   '/',
   '/index.html',
