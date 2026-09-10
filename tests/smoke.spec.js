@@ -424,11 +424,13 @@ test('mission briefing makes expedition achievements and perks visible', async (
     window.__JO_EXPEDITION.state.achievements.firstClear = true;
     window.__JO_EXPEDITION.state.achievements.eliteHunter = 3;
     window.__JO_DEBUG.PROGRESS.rewards.jungle = true;
+    window.__JO_DEBUG.PROGRESS.medals.jungle = ['perfect', 'lean'];
     window.__JO_DEBUG.UI.renderProgress();
   });
   await page.getByTestId('mission-open').click();
   await expect(page.getByTestId('expedition-progress')).toContainText('First evacuation');
   await expect(page.getByTestId('expedition-progress')).toContainText('3 elite contacts contained');
+  await expect(page.getByTestId('expedition-progress')).toContainText('2/30 medals earned');
   await expect(page.getByTestId('expedition-progress')).toContainText('jungle');
 });
 
