@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.1');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.2');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -243,6 +243,23 @@ test('all tower types selectable', async ({ page }) => {
   await page.locator('[data-testid="tower-cryo"]').click();
 
   await expect(page.locator('[data-testid="tower-cryo"]')).toHaveClass(/active/);
+});
+
+test('selected towers make their adaptive threat priority visible', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.credits = 10000;
+    state.type = 'cryo';
+    scene.buildTower(scene.pads[0]);
+    return document.querySelector('#selectedInfo')?.textContent;
+  });
+
+  expect(result).toContain('Priority: Dilophosaurs → Rex');
 });
 
 test('tower roles prioritize their intended threat counters', async ({ page }) => {

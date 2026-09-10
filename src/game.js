@@ -106,7 +106,7 @@ const DINO_TEXTURES = {
 };
 const PERFORMANCE_LIMITS = {labels:20,effects:72,projectiles:32,longFrameMs:100,enemyBucketPadding:1,visualHitCooldown:90,hpRefreshMs:70};
 const PERF = {
-  version:'0.12.1',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
+  version:'0.12.2',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
   skippedLabels:0,skippedEffects:0,skippedProjectiles:0,skippedHitVisuals:0,uiRenders:0,batchedUiRequests:0,recent:[],
   maxEnemies:0,maxTargetCandidates:0,enemyCompactions:0,frames:0,avgFrameMs:0,lastFrameMs:0,maxActiveEffects:0,maxActiveProjectiles:0
 };
@@ -213,7 +213,7 @@ const UI = {
     this.credits.textContent=STATE.credits; this.lives.textContent=STATE.lives; this.wave.textContent=`${STATE.wave}/${STATE.maxWaves}`; this.status.textContent=STATE.over?'Over':STATE.activeWaves>0?'Breach':STATE.wave>=STATE.maxWaves?'Secured':'Ready'; this.start.disabled=STATE.over||STATE.wave>=STATE.maxWaves; this.start.textContent = STATE.activeWaves > 0 && STATE.wave < STATE.maxWaves ? 'LAUNCH NEXT WAVE EARLY' : 'START NEXT WAVE'; this.pause.textContent=STATE.paused?'Resume':'Pause'; this.speed.textContent=speedLabel();
     this.cards.forEach(card => card.classList.toggle('unaffordable', STATE.credits < TOWERS[card.dataset.type].cost)); this.renderProgress(); this.renderPreview(); sceneRef?.refreshInMapHud();
     if(!STATE.selected){ const d=TOWERS[STATE.type]; this.info.innerHTML=`Build mode: <strong>${d.name}</strong><br>${d.path} path · ${d.type}<br>${d.perk}<br>Hover a glowing pad to preview coverage.`; this.upgrade.disabled=true; this.sell.disabled=true; return; }
-    const t=STATE.selected, cost=t.upgradeCost(); this.info.innerHTML=`<strong>${t.def.name}</strong> · ${t.def.path}<br>Level ${t.level}/5 · ${t.def.type}<br>Damage ${Math.round(t.damage)} Range ${Math.round(t.range)}<br>Adaptive priority: ${t.targetingLabel()}<br>${t.nextPerk()} · Upgrade $${cost}`; this.upgrade.disabled=STATE.credits<cost||t.level>=5; this.sell.disabled=false;
+    const t=STATE.selected, cost=t.upgradeCost(); this.info.innerHTML=`<strong>${t.def.name}</strong> · L${t.level}/5 · ${t.def.path}<br>Damage ${Math.round(t.damage)} · Range ${Math.round(t.range)}<br>Priority: ${t.targetingLabel()}<br>${t.nextPerk()} · $${cost}`; this.upgrade.disabled=STATE.credits<cost||t.level>=5; this.sell.disabled=false;
   }
 };
 
