@@ -3,6 +3,7 @@
   "version": "0.11.0",
   "private": true,
   "scripts": {
+    "build": "node scripts/build.mjs",
     "start": "vite --host 0.0.0.0",
     "test": "playwright test",
     "test:headed": "playwright test --headed"
