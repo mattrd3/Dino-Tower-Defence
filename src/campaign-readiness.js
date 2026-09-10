@@ -48,6 +48,15 @@
       return `<div class="medalLine${earned ? ' earned' : ''}"><strong>${earned ? '★ ' : '○ '}${medal.name}</strong><span>${earned ? (fresh ? 'NEW' : 'Earned') : medal.detail}</span></div>`;
     }).join('');
   }
+  function renderMasteryDirectives() {
+    const target = document.getElementById('masteryDirectivesContent');
+    if (!target) return;
+    const earned = PROGRESS.medals?.[STATE.mapId] || [];
+    target.innerHTML = MEDALS.map(medal => {
+      const complete = earned.includes(medal.id);
+      return `<div class="recordLine${complete ? ' complete' : ''}"><strong>${complete ? '★ ' : '○ '}${medal.name}</strong><span>${complete ? 'Earned' : medal.detail}</span></div>`;
+    }).join('');
+  }
 
   const originalCreate = GameScene.prototype.create;
   GameScene.prototype.create = function readinessCreate() {
@@ -116,6 +125,7 @@
       const modifier = mapConfig().modifier;
       this.campaignNext.textContent = `${modifier?.name || 'Sector conditions'}: ${modifier?.detail || nextUnlockText()} Rewards: ${rewardSummary()}. ${masterySummary(STATE.mapId)}.`;
     }
+    renderMasteryDirectives();
   };
 
   const originalEndGame = GameScene.prototype.endGame;
@@ -162,5 +172,5 @@
     document.getElementById('retryRunBtn').onclick = () => window.location.reload();
   }
 
-  window.__JO_CAMPAIGN = { REWARDS, MEDALS, rewardSummary, showRunSummary, renderMedals, masterySummary, masteryCount };
+  window.__JO_CAMPAIGN = { REWARDS, MEDALS, rewardSummary, showRunSummary, renderMedals, masterySummary, masteryCount, renderMasteryDirectives };
 })();

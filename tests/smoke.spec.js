@@ -510,6 +510,22 @@ test('map selection shows saved sector mastery progress', async ({ page }) => {
   expect(result.title).toContain('2/3 mastery medals');
 });
 
+test('mission briefing explains sector mastery directives before deployment', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  await page.evaluate(() => {
+    window.__JO_DEBUG.PROGRESS.medals.jungle = ['perfect'];
+    window.__JO_DEBUG.UI.renderProgress();
+  });
+
+  const directives = page.getByTestId('mastery-directives');
+  await expect(directives).toContainText('Perfect perimeter');
+  await expect(directives).toContainText('Earned');
+  await expect(directives).toContainText('Lean command');
+  await expect(directives).toContainText('five or fewer towers');
+});
+
 test('desktop command rail keeps core controls visible without scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
