@@ -1,7 +1,8 @@
 (() => {
   const SAVE = 'jurassic-outpost-expedition-v1';
   const state = JSON.parse(localStorage.getItem(SAVE) || '{}');
-  state.difficulty ||= 'standard'; state.achievements ||= {}; state.daily ||= new Date().toISOString().slice(0,10); state.dailyRecords ||= {};
+  const DAILY_CACHE_CREDITS = 25;
+  state.difficulty ||= 'standard'; state.achievements ||= {}; state.daily ||= new Date().toISOString().slice(0,10); state.dailyRecords ||= {}; state.dailyRewards ||= {};
   const save = () => localStorage.setItem(SAVE, JSON.stringify(state));
   const difficulty = () => ({ scout:{hp:.82,reward:.9,label:'Scout'}, standard:{hp:1,reward:1,label:'Standard'}, veteran:{hp:1.22,reward:1.18,label:'Veteran'} })[state.difficulty] || {hp:1,reward:1,label:'Standard'};
   const dailyKey = () => new Date().toISOString().slice(0,10);
@@ -15,9 +16,17 @@
     ][seed%3];
   };
 
+  function claimDailyCache(){
+    const reward=state.dailyRewards[dailyKey()];
+    if(!reward||reward.claimed)return 0;
+    reward.claimed=true;
+    save();
+    return reward.credits;
+  }
+
 
   const originalCreate = GameScene.prototype.create;
-  GameScene.prototype.create = function expeditionCreate(){ originalCreate.call(this); STATE.runStats={startedAt:Date.now(),kills:0,towersBuilt:0,upgrades:0,leaks:0,score:0};STATE.recordStart={campaign:PROGRESS.bestByMap?.[STATE.mapId]?.bestWave||0,survival:PROGRESS.survival?.[STATE.mapId]?.bestWave||0}; const bonus=mapConfig().modifier?.startingCredits||0; if(bonus){STATE.credits+=bonus;UI.render();} };
+  GameScene.prototype.create = function expeditionCreate(){ originalCreate.call(this); STATE.runStats={startedAt:Date.now(),kills:0,towersBuilt:0,upgrades:0,leaks:0,score:0};STATE.recordStart={campaign:PROGRESS.bestByMap?.[STATE.mapId]?.bestWave||0,survival:PROGRESS.survival?.[STATE.mapId]?.bestWave||0}; const bonus=mapConfig().modifier?.startingCredits||0; const cache=claimDailyCache(); if(bonus||cache){STATE.credits+=bonus+cache;UI.render();} if(cache)UI.log(`Daily field cache received: +$${cache} opening credits.`); };
   const originalTower = GameScene.prototype.buildTower;
   GameScene.prototype.buildTower = function expeditionTower(pad){ const before=this.towers.length; originalTower.call(this,pad); const tower=this.towers[before]; if(!tower)return; STATE.runStats.towersBuilt++; const m=mapConfig().modifier||{}; if(tower.type==='ranger'){tower.range+=m.rangerRange||0;tower.rate*=m.rangerRate||1;tower.rangeCircle.setRadius(tower.range);} if(tower.type==='cryo'&&m.cryoRange){tower.range+=m.cryoRange;tower.rangeCircle.setRadius(tower.range);} };
   const originalUpgrade = GameScene.prototype.upgradeSelected;
@@ -38,7 +47,7 @@
     const oldSpeed=this.def.speed; if((this.type==='raptor'||this.type==='compy')&&m.fastSpeed)this.def.speed*=m.fastSpeed; if(this.surgeUntil>this.scene.time.now)this.def.speed*=1.22; originalEnemyUpdate.call(this,delta);this.def.speed=oldSpeed;
   };
   const complete = GameScene.prototype.allWavesComplete;
-  GameScene.prototype.allWavesComplete = function expeditionComplete(){complete.call(this);const assignment=dailyAssignment();const key=dailyKey();const newlyCompleted=assignment.complete()&&state.dailyRecords[key]?.id!==assignment.id;if(assignment.complete()){state.dailyRecords[key]={id:assignment.id,completedAt:new Date().toISOString(),map:STATE.mapId};UI.log(`Daily field assignment complete: ${assignment.title}.`);if(newlyCompleted)this.tacticalAlert?.(`DAILY COMPLETE · ${assignment.title.toUpperCase()}`,0xffe58a);}const survival=window.__JO_MODE?.survivalLevelFor(STATE.wave)||0;const record=STATE.recordStart||{};const recordText=survival>0&&survival>record.survival?`NEW SURVIVAL RECORD · S${survival}`:survival===0&&STATE.wave>=10&&record.campaign<10?'NEW CAMPAIGN RECORD · SECTOR CLEARED':'';if(recordText){const callout=document.getElementById('completionRecord');if(callout){callout.textContent=recordText;callout.classList.remove('hidden');}this.tacticalAlert?.(recordText,0xb7ff7f);UI.log(recordText);}if(STATE.wave>=10){state.achievements.firstClear=true;save();if(STATE.mapId==='core')showFinale();}renderExpeditionProgress();};
+  GameScene.prototype.allWavesComplete = function expeditionComplete(){complete.call(this);const assignment=dailyAssignment();const key=dailyKey();const newlyCompleted=assignment.complete()&&state.dailyRecords[key]?.id!==assignment.id;if(assignment.complete()){state.dailyRecords[key]={id:assignment.id,completedAt:new Date().toISOString(),map:STATE.mapId};if(newlyCompleted)state.dailyRewards[key]={credits:DAILY_CACHE_CREDITS,claimed:false};save();UI.log(`Daily field assignment complete: ${assignment.title}.${newlyCompleted?` A $${DAILY_CACHE_CREDITS} field cache is ready for your next deployment.`:''}`);if(newlyCompleted)this.tacticalAlert?.(`DAILY COMPLETE · ${assignment.title.toUpperCase()}`,0xffe58a);}const survival=window.__JO_MODE?.survivalLevelFor(STATE.wave)||0;const record=STATE.recordStart||{};const recordText=survival>0&&survival>record.survival?`NEW SURVIVAL RECORD · S${survival}`:survival===0&&STATE.wave>=10&&record.campaign<10?'NEW CAMPAIGN RECORD · SECTOR CLEARED':'';if(recordText){const callout=document.getElementById('completionRecord');if(callout){callout.textContent=recordText;callout.classList.remove('hidden');}this.tacticalAlert?.(recordText,0xb7ff7f);UI.log(recordText);}if(STATE.wave>=10){state.achievements.firstClear=true;save();if(STATE.mapId==='core')showFinale();}renderExpeditionProgress();};
   function showFinale(){const p=document.getElementById('finalePanel');if(!p)return;document.getElementById('finaleStats').textContent=`Campaign score ${STATE.runStats.score} · ${STATE.runStats.kills} dinosaurs contained · ${STATE.runStats.leaks} leaks`;p.classList.remove('hidden');document.getElementById('finaleCloseBtn').onclick=()=>p.classList.add('hidden');}
   function renderExpeditionProgress(){
     const target=document.getElementById('expeditionProgressContent');
@@ -53,7 +62,7 @@
     ];
     target.innerHTML=rows.map(([label,value,complete])=>`<div class="recordLine${complete?' complete':''}"><strong>${label}</strong><span>${complete?'✓ ':''}${value}</span></div>`).join('');
     const dailyTarget=document.getElementById('dailyAssignmentContent');
-    if(dailyTarget){const assignment=dailyAssignment();const record=state.dailyRecords[dailyKey()];const completed=Object.keys(state.dailyRecords).length;dailyTarget.innerHTML=`<div class="recordLine${record?.id===assignment.id?' complete':''}"><strong>${assignment.title}</strong><span>${record?.id===assignment.id?'✓ Complete today':'Optional daily challenge'}</span></div><div class="recordLine"><strong>Directive</strong><span>${assignment.detail}</span></div><div class="recordLine"><strong>Assignment history</strong><span>${completed} daily ${completed===1?'completion':'completions'}</span></div><div class="recordLine"><strong>Weekly rotation</strong><span>Week ${Math.ceil((Date.now()/86400000)/7)} · same daily seed for all players</span></div>`;}
+    if(dailyTarget){const assignment=dailyAssignment();const key=dailyKey();const record=state.dailyRecords[key];const reward=state.dailyRewards[key];const completed=Object.keys(state.dailyRecords).length;const cacheStatus=reward?.claimed?'✓ Field cache deployed':reward?`$${reward.credits} ready next deployment`:`Complete for a $${DAILY_CACHE_CREDITS} opening cache`;dailyTarget.innerHTML=`<div class="recordLine${record?.id===assignment.id?' complete':''}"><strong>${assignment.title}</strong><span>${record?.id===assignment.id?'✓ Complete today':'Optional daily challenge'}</span></div><div class="recordLine"><strong>Directive</strong><span>${assignment.detail}</span></div><div class="recordLine${reward?' complete':''}"><strong>Opening field cache</strong><span>${cacheStatus}</span></div><div class="recordLine"><strong>Assignment history</strong><span>${completed} daily ${completed===1?'completion':'completions'}</span></div><div class="recordLine"><strong>Weekly rotation</strong><span>Week ${Math.ceil((Date.now()/86400000)/7)} · same daily seed for all players</span></div>`;}
   }
   const originalRenderProgress=UI.renderProgress.bind(UI);
   UI.renderProgress=function expeditionRenderProgress(){originalRenderProgress();renderExpeditionProgress();};
@@ -61,5 +70,5 @@
   function setDifficulty(value){if(!['scout','standard','veteran'].includes(value))return;state.difficulty=value;save();location.reload();}
   function injectOptions(){setReducedMotion(localStorage.getItem('jo-reduce-motion')==='1');}
   window.addEventListener('DOMContentLoaded',injectOptions);
-  window.__JO_EXPEDITION={state,difficulty,setDifficulty,setReducedMotion,challenge:{daily:state.daily,weekly:`W${Math.ceil((Date.now()/86400000)/7)}`}};
+  window.__JO_EXPEDITION={state,difficulty,setDifficulty,setReducedMotion,dailyAssignment,claimDailyCache,DAILY_CACHE_CREDITS,challenge:{daily:state.daily,weekly:`W${Math.ceil((Date.now()/86400000)/7)}`}};
 })();

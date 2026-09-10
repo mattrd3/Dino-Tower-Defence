@@ -445,6 +445,30 @@ test('mission briefing shows a stable daily field assignment', async ({ page }) 
   expect(assignment).toContain('same daily seed for all players');
 });
 
+test('a completed daily assignment grants its one-time opening field cache', async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = new Date().toISOString().slice(0, 10);
+    localStorage.setItem('jurassic-outpost-expedition-v1', JSON.stringify({
+      dailyRewards: { [key]: { credits: 25, claimed: false } }
+    }));
+  });
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const key = new Date().toISOString().slice(0, 10);
+    return {
+      credits: window.__JO_DEBUG.STATE.credits,
+      claimed: window.__JO_EXPEDITION.state.dailyRewards[key].claimed,
+      briefing: document.querySelector('#dailyAssignmentContent').textContent
+    };
+  });
+
+  expect(result.credits).toBe(300);
+  expect(result.claimed).toBe(true);
+  expect(result.briefing).toContain('Field cache deployed');
+});
+
 test('campaign rewards and after-action guidance are available', async ({ page }) => {
   await page.goto('/');
   await waitForReady(page);
