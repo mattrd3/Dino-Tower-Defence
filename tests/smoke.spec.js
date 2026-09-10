@@ -427,6 +427,35 @@ test('Rex Alpha roar applies a surge once per support cooldown', async ({ page }
   expect(result.secondCooldown).toBe(result.firstCooldown);
 });
 
+test('raptors begin with a visible speed advantage over Compies', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.activeWaves = 1;
+    state.queue = ['raptor', 'compy'];
+    scene.spawn(1000);
+    scene.spawn(1000);
+    const raptor = scene.enemies.find(enemy => enemy.type === 'raptor');
+    const compy = scene.enemies.find(enemy => enemy.type === 'compy');
+    const raptorStart = { x: raptor.x, y: raptor.y };
+    const compyStart = { x: compy.x, y: compy.y };
+    raptor.update(100);
+    compy.update(100);
+    return {
+      raptorDistance: Math.hypot(raptor.x - raptorStart.x, raptor.y - raptorStart.y),
+      compyDistance: Math.hypot(compy.x - compyStart.x, compy.y - compyStart.y),
+      sprinting: raptor.sprintUntil > scene.time.now
+    };
+  });
+
+  expect(result.sprinting).toBe(true);
+  expect(result.raptorDistance).toBeGreaterThan(result.compyDistance);
+});
+
 test('pre-wave advice and placement range support tactical decisions', async ({ page }) => {
   await page.goto('/');
   await waitForReady(page);
