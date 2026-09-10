@@ -401,6 +401,32 @@ test('dilophosaur healing uses a reliable cooldown and only heals damaged nearby
   expect(result.nextHealAt).toBeGreaterThan(result.now);
 });
 
+test('Rex Alpha roar applies a surge once per support cooldown', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.activeWaves = 1;
+    state.queue = ['rex', 'compy'];
+    scene.spawn(1000);
+    scene.spawn(1000);
+    const rex = scene.enemies.find(enemy => enemy.type === 'rex');
+    const compy = scene.enemies.find(enemy => enemy.type === 'compy');
+    rex.nextRoarAt = 0;
+    rex.update(16);
+    const firstCooldown = rex.nextRoarAt;
+    rex.update(16);
+    return { firstCooldown, secondCooldown: rex.nextRoarAt, surgeUntil: compy.surgeUntil, now: scene.time.now };
+  });
+
+  expect(result.surgeUntil).toBeGreaterThan(result.now);
+  expect(result.firstCooldown).toBeGreaterThan(result.now);
+  expect(result.secondCooldown).toBe(result.firstCooldown);
+});
+
 test('pre-wave advice and placement range support tactical decisions', async ({ page }) => {
   await page.goto('/');
   await waitForReady(page);
