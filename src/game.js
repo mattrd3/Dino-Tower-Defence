@@ -106,7 +106,7 @@ const DINO_TEXTURES = {
 };
 const PERFORMANCE_LIMITS = {labels:20,effects:72,projectiles:32,longFrameMs:100,enemyBucketPadding:1,visualHitCooldown:90,hpRefreshMs:70};
 const PERF = {
-  version:'0.12.0',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
+  version:'0.12.1',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
   skippedLabels:0,skippedEffects:0,skippedProjectiles:0,skippedHitVisuals:0,uiRenders:0,batchedUiRequests:0,recent:[],
   maxEnemies:0,maxTargetCandidates:0,enemyCompactions:0,frames:0,avgFrameMs:0,lastFrameMs:0,maxActiveEffects:0,maxActiveProjectiles:0
 };
@@ -149,6 +149,7 @@ const el = id => document.getElementById(id);
 const mapConfig = () => MAP_CONFIG[STATE.mapId] || MAP_CONFIG.jungle;
 const route = () => mapConfig().path;
 const padPositions = () => mapConfig().pads;
+function planWave(def){const remaining={...def},queue=[];while(remaining.trike&&remaining.dilo){queue.push('trike','dilo');remaining.trike--;remaining.dilo--;}const pressure=[];Object.entries(remaining).forEach(([type,count])=>{for(let i=0;i<count;i++)pressure.push(type);});Phaser.Utils.Array.Shuffle(pressure);return [...pressure,...queue];}
 
 function defaultProgress(){ return {schemaVersion:4,bestWave:0,eliteKills:0,currentMap:'jungle',unlocked:['jungle'],stars:{},medals:{},storySeen:{},storyVersionByMap:{},bestByMap:{},survival:{},rewards:{},runs:0,lastPlayedAt:null}; }
 function normaliseProgress(progress){
@@ -212,7 +213,7 @@ const UI = {
     this.credits.textContent=STATE.credits; this.lives.textContent=STATE.lives; this.wave.textContent=`${STATE.wave}/${STATE.maxWaves}`; this.status.textContent=STATE.over?'Over':STATE.activeWaves>0?'Breach':STATE.wave>=STATE.maxWaves?'Secured':'Ready'; this.start.disabled=STATE.over||STATE.wave>=STATE.maxWaves; this.start.textContent = STATE.activeWaves > 0 && STATE.wave < STATE.maxWaves ? 'LAUNCH NEXT WAVE EARLY' : 'START NEXT WAVE'; this.pause.textContent=STATE.paused?'Resume':'Pause'; this.speed.textContent=speedLabel();
     this.cards.forEach(card => card.classList.toggle('unaffordable', STATE.credits < TOWERS[card.dataset.type].cost)); this.renderProgress(); this.renderPreview(); sceneRef?.refreshInMapHud();
     if(!STATE.selected){ const d=TOWERS[STATE.type]; this.info.innerHTML=`Build mode: <strong>${d.name}</strong><br>${d.path} path · ${d.type}<br>${d.perk}<br>Hover a glowing pad to preview coverage.`; this.upgrade.disabled=true; this.sell.disabled=true; return; }
-    const t=STATE.selected, cost=t.upgradeCost(); this.info.innerHTML=`<strong>${t.def.name}</strong> · ${t.def.path}<br>Level ${t.level}/5 · ${t.def.type}<br>Damage ${Math.round(t.damage)} Range ${Math.round(t.range)}<br>${t.nextPerk()}<br>Upgrade $${cost}`; this.upgrade.disabled=STATE.credits<cost||t.level>=5; this.sell.disabled=false;
+    const t=STATE.selected, cost=t.upgradeCost(); this.info.innerHTML=`<strong>${t.def.name}</strong> · ${t.def.path}<br>Level ${t.level}/5 · ${t.def.type}<br>Damage ${Math.round(t.damage)} Range ${Math.round(t.range)}<br>Adaptive priority: ${t.targetingLabel()}<br>${t.nextPerk()} · Upgrade $${cost}`; this.upgrade.disabled=STATE.credits<cost||t.level>=5; this.sell.disabled=false;
   }
 };
 
@@ -266,8 +267,9 @@ class Tower {
   destroy(){ this.parts.forEach(p=>p?.destroy()); }
   aimAt(target){ if(!target)return; const a=Phaser.Math.Angle.Between(this.x,this.y,target.x,target.y); if(this.turret&&this.type!=='cryo')this.turret.setRotation(a+Math.PI/2); if(this.barrel&&this.type!=='cryo')this.barrel.setRotation(a); }
   targetPriority(enemy){const priorities={ranger:{raptor:4,compy:2},cannon:{rex:5,trike:4},cryo:{dilo:5,rex:4,trike:2}};return priorities[this.type]?.[enemy.type]||0;}
+  targetingLabel(){return ({ranger:'Raptors → Compies',cannon:'Rex → Triceratops',cryo:'Dilophosaurs → Rex'})[this.type]||'Route progress';}
   chooseTarget(candidates,rangeSq){let chosen=null,best=-Infinity;candidates.forEach(enemy=>{if(!enemy.alive)return;const dx=this.x-enemy.x,dy=this.y-enemy.y,distSq=dx*dx+dy*dy;if(distSq>rangeSq)return;const score=this.targetPriority(enemy)*10000+(enemy.path||0)*100-distSq/Math.max(1,rangeSq);if(score>best){best=score;chosen=enemy;}});return chosen;}
-  update(delta,enemies){ this.cool-=delta*STATE.speed; this.targetScan-=delta; const rangeSq=this.range*this.range; if(this.target){const dx=this.x-this.target.x,dy=this.y-this.target.y;if(!this.target.alive||dx*dx+dy*dy>rangeSq)this.target=null;} if(this.targetScan<=0){const candidates=this.scene.targetCandidatesFor(this); PERF.maxTargetCandidates=Math.max(PERF.maxTargetCandidates,candidates.length);const preferred=this.chooseTarget(candidates,rangeSq);if(preferred)this.target=preferred;this.targetScan=STATE.speed>=3?120:95;} const target=this.target; this.aimAt(target); if(this.cool>0||!target)return; this.cool=this.rate; this.fire(target,enemies); }
+  update(delta,enemies){ this.cool-=delta*STATE.speed; this.targetScan-=delta; const rangeSq=this.range*this.range; if(this.target){const dx=this.x-this.target.x,dy=this.y-this.target.y;if(!this.target.alive||dx*dx+dy*dy>rangeSq)this.target=null;} if(this.targetScan<=0){const previous=this.target;const candidates=this.scene.targetCandidatesFor(this); PERF.maxTargetCandidates=Math.max(PERF.maxTargetCandidates,candidates.length);const preferred=this.chooseTarget(candidates,rangeSq);if(preferred)this.target=preferred;if(previous&&this.target!==previous&&this.targetPriority(this.target)>this.targetPriority(previous))this.scene.floatText(this.x,this.y-45,`TRACK ${this.target.def?.name||this.target.type}`,0xffe58a);this.targetScan=STATE.speed>=3?120:95;} const target=this.target; this.aimAt(target); if(this.cool>0||!target)return; this.cool=this.rate; this.fire(target,enemies); }
   fire(target,enemies){this.scene.launchProjectile(this,target,()=>this.hit(target,enemies));}
   hit(target,enemies){ if(this.def.splash){ const splash=this.def.splash*(mapConfig().modifier?.cannonSplash||1); this.scene.pulse(target.x,target.y,this.def.color,splash); const splashSq=splash*splash; enemies.forEach(e=>{const dx=target.x-e.x,dy=target.y-e.y;if(e.alive&&dx*dx+dy*dy<=splashSq)e.damage(this.damage,this.def.type,0);}); } else target.damage(this.damage,this.def.type,this.def.slow||0); }
 }
@@ -568,7 +570,7 @@ class GameScene extends Phaser.Scene {
   selectTower(tower){ if(STATE.selected)STATE.selected.select(false); STATE.selected=tower; tower.select(true); UI.render(); }
   upgradeSelected(){ const tower=STATE.selected; if(!tower)return; const cost=tower.upgradeCost(); if(STATE.credits<cost||tower.level>=5)return; STATE.credits-=cost; tower.upgrade(); UI.log(`${tower.def.name} upgraded on ${tower.def.path} path.`); UI.render(); this.highlightPads(); }
   sellSelected(){ const tower=STATE.selected; if(!tower)return; STATE.credits+=tower.sellValue(); tower.pad.tower=null; this.towers=this.towers.filter(t=>t!==tower); tower.destroy(); STATE.selected=null; UI.log('Tower sold.'); UI.render(); this.highlightPads(); }
-  startWave(){ if(STATE.over||STATE.wave>=STATE.maxWaves)return; const def=WAVES[STATE.wave]; Object.entries(def).forEach(([type,count])=>{for(let i=0;i<count;i++)STATE.queue.push(type);}); Phaser.Utils.Array.Shuffle(STATE.queue); STATE.wave++; STATE.active=true; STATE.activeWaves++; STATE.timer=Math.min(STATE.timer,0); updateProgress(); if(STATE.wave===6)UI.log('Elite variants now detected.'); if(STATE.wave===10)this.bossWarning(); else UI.log(`Wave ${STATE.wave} launched. Active waves: ${STATE.activeWaves}.`); UI.render(); }
+  startWave(){ if(STATE.over||STATE.wave>=STATE.maxWaves)return; const def=WAVES[STATE.wave]; STATE.queue.push(...planWave(def)); STATE.wave++; STATE.active=true; STATE.activeWaves++; STATE.timer=Math.min(STATE.timer,0); updateProgress(); if(STATE.wave===6)UI.log('Elite variants now detected.'); if(def.trike&&def.dilo)UI.log('Armoured healing pack detected: split the Dilophosaurs with Cryo.'); if(STATE.wave===10)this.bossWarning(); else UI.log(`Wave ${STATE.wave} launched. Active waves: ${STATE.activeWaves}.`); UI.render(); }
   bossWarning(){ const bg=this.add.rectangle(640,110,680,76,0x3b120d,.88).setStrokeStyle(3,0xff886e); const tx=this.add.text(640,110,'⚠ REX ALPHA INBOUND ⚠',{fontSize:'34px',fontStyle:'bold',color:'#ffd1c4'}).setOrigin(.5); this.cameras.main.shake(700,.009); this.tweens.add({targets:[bg,tx],alpha:0,delay:1300,duration:700,onComplete:()=>{bg.destroy();tx.destroy();}}); }
   tacticalAlert(message,color=0xffe58a){ const note=this.add.text(640,156,message,{fontSize:'20px',fontStyle:'bold',color:'#f7fff2',backgroundColor:'#07130ed9',padding:{x:14,y:8}}).setOrigin(.5).setDepth(32).setStroke('#000000',3); this.tweens.add({targets:note,alpha:0,y:132,delay:1600,duration:420,onComplete:()=>note.destroy()}); this.pulse(640,180,color,42); }
   announceThreat(enemy){ const key=enemy.type==='rex'?'rex':enemy.elite?'elite':enemy.type; if(this.announcedThreats.has(key))return; this.announcedThreats.add(key); const alerts={raptor:'RAPTORS: RANGERS ON FAST TARGETS',trike:'SHIELDED TRIKES: CANNONS BREAK ARMOUR',dilo:'DILOS: CRYO THEN FOCUS FIRE',rex:'REX ALPHA: HOLD THE EVAC GATE',elite:'ELITE CONTACT: REINFORCE THE LINE'}; if(alerts[key])this.tacticalAlert(alerts[key],enemy.elite?0xffd86d:enemy.def.accent); }
@@ -592,5 +594,5 @@ class GameScene extends Phaser.Scene {
 }
 
 UI.init();
-window.__JO_DEBUG={STATE,PROGRESS,WAVES,ENEMIES,TOWERS,MAP_CONFIG,STORY_SEQUENCES,UI,enemyIntel,resetRun(){STATE.credits=STARTING_CREDITS;STATE.lives=20;STATE.wave=0;STATE.active=false;STATE.activeWaves=0;STATE.queue=[];STATE.timer=0;STATE.paused=false;STATE.over=false;STATE.elitesDefeated=0;STATE.breachTypes={};}};
+window.__JO_DEBUG={STATE,PROGRESS,WAVES,ENEMIES,TOWERS,MAP_CONFIG,STORY_SEQUENCES,UI,enemyIntel,planWave,resetRun(){STATE.credits=STARTING_CREDITS;STATE.lives=20;STATE.wave=0;STATE.active=false;STATE.activeWaves=0;STATE.queue=[];STATE.timer=0;STATE.paused=false;STATE.over=false;STATE.elitesDefeated=0;STATE.breachTypes={};}};
 new Phaser.Game({type:Phaser.AUTO,parent:'game',width:1280,height:720,backgroundColor:'#12251d',scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:GameScene});

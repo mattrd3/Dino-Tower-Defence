@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.0');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.1');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -298,6 +298,15 @@ test('tower targeting switches when a higher-priority threat enters range', asyn
   });
 
   expect(result).toEqual({ firstTarget: 'compy', secondTarget: 'raptor' });
+});
+
+test('mixed armour and healing waves preserve their linked threat packs', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => window.__JO_DEBUG.planWave({ compy: 3, trike: 2, dilo: 2 }));
+  expect(result).toHaveLength(7);
+  expect(result.slice(-4)).toEqual(['trike', 'dilo', 'trike', 'dilo']);
 });
 
 test('tower art stays compact on the battlefield', async ({ page }) => {
