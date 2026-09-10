@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.11.8');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.11.9');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -243,6 +243,32 @@ test('all tower types selectable', async ({ page }) => {
   await page.locator('[data-testid="tower-cryo"]').click();
 
   await expect(page.locator('[data-testid="tower-cryo"]')).toHaveClass(/active/);
+});
+
+test('tower roles prioritize their intended threat counters', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.credits = 10000;
+    const enemies = ['compy', 'raptor', 'trike', 'dilo', 'rex'].map((type, index) => ({ type, alive: true, x: 0, y: 0, path: index }));
+    scene.targetCandidatesFor = () => enemies;
+    return ['ranger', 'cannon', 'cryo'].map((type, index) => {
+      state.type = type;
+      scene.buildTower(scene.pads[index]);
+      const tower = scene.towers[index];
+      enemies.forEach((enemy, enemyIndex) => { enemy.x = tower.x + 18 + enemyIndex; enemy.y = tower.y; });
+      tower.targetScan = 0;
+      tower.cool = 999;
+      tower.update(16, enemies);
+      return tower.target?.type;
+    });
+  });
+
+  expect(result).toEqual(['raptor', 'rex', 'dilo']);
 });
 
 test('tower art stays compact on the battlefield', async ({ page }) => {
