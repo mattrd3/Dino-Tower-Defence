@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.11.7');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.11.8');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -422,12 +422,13 @@ test('Triceratops shields recharge only after a damage-free window', async ({ pa
     const whileLocked = trike.shield;
     trike.shieldRegenAt = 0;
     trike.update(400);
-    return { fullShield, afterHit, whileLocked, afterRecovery: trike.shield, lockedUntil, now: scene.time.now };
+    return { fullShield, afterHit, whileLocked, afterRecovery: trike.shield, shieldBarWidth: trike.shieldBar.width, lockedUntil, now: scene.time.now };
   });
 
   expect(result.afterHit).toBeLessThan(result.fullShield);
   expect(result.whileLocked).toBe(result.afterHit);
   expect(result.afterRecovery).toBeGreaterThan(result.whileLocked);
+  expect(result.shieldBarWidth).toBeGreaterThan(0);
   expect(result.lockedUntil).toBeGreaterThan(result.now);
 });
 

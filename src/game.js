@@ -106,7 +106,7 @@ const DINO_TEXTURES = {
 };
 const PERFORMANCE_LIMITS = {labels:20,effects:72,projectiles:32,longFrameMs:100,enemyBucketPadding:1,visualHitCooldown:90,hpRefreshMs:70};
 const PERF = {
-  version:'0.11.7',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
+  version:'0.11.8',longFrames:0,maxFrameMs:0,visibleLongFrames:0,hiddenLongFrames:0,
   skippedLabels:0,skippedEffects:0,skippedProjectiles:0,skippedHitVisuals:0,uiRenders:0,batchedUiRequests:0,recent:[],
   maxEnemies:0,maxTargetCandidates:0,enemyCompactions:0,frames:0,avgFrameMs:0,lastFrameMs:0,maxActiveEffects:0,maxActiveProjectiles:0
 };
@@ -271,7 +271,7 @@ class Tower {
 }
 
 class Enemy {
-  constructor(scene,type){ this.scene=scene; this.type=type; this.base=ENEMIES[type]; this.elite=STATE.wave>=6 && type!=='rex' && Math.random()<.18; this.def={...this.base}; const mapDiff=mapConfig().difficulty||1; const challenge=window.__JO_EXPEDITION?.difficulty?.()||{hp:1,reward:1}; this.def.hp=Math.round(this.def.hp*mapDiff*challenge.hp); this.def.reward=Math.round(this.def.reward*mapDiff*challenge.reward); if(this.elite){this.def={...this.def,hp:Math.round(this.def.hp*ELITE.hp),speed:Math.round(this.def.speed*ELITE.speed),reward:Math.round(this.def.reward*ELITE.reward*(mapConfig().modifier?.eliteReward||1)),damage:Math.ceil(this.def.damage*ELITE.damage),accent:ELITE.color,name:`Elite ${this.def.name}`};} this.alive=true; this.hp=this.def.hp; this.maxHp=this.def.hp; this.path=0; this.slow=1; this.x=route()[0].x; this.y=route()[0].y; this.lastVisualAt=-999; this.lastHpRenderAt=-999; this.hpDirty=true; this.group=scene.add.group(); this.draw(); }
+  constructor(scene,type){ this.scene=scene; this.type=type; this.base=ENEMIES[type]; this.elite=STATE.wave>=6 && type!=='rex' && Math.random()<.18; this.def={...this.base}; const mapDiff=mapConfig().difficulty||1; const challenge=window.__JO_EXPEDITION?.difficulty?.()||{hp:1,reward:1}; this.def.hp=Math.round(this.def.hp*mapDiff*challenge.hp); this.def.reward=Math.round(this.def.reward*mapDiff*challenge.reward); if(this.elite){this.def={...this.def,hp:Math.round(this.def.hp*ELITE.hp),speed:Math.round(this.def.speed*ELITE.speed),reward:Math.round(this.def.reward*ELITE.reward*(mapConfig().modifier?.eliteReward||1)),damage:Math.ceil(this.def.damage*ELITE.damage),accent:ELITE.color,name:`Elite ${this.def.name}`};} this.alive=true; this.hp=this.def.hp; this.maxHp=this.def.hp; this.maxShield=type==='trike'?Math.round(this.maxHp*.2):0; this.shield=this.maxShield; this.path=0; this.slow=1; this.x=route()[0].x; this.y=route()[0].y; this.lastVisualAt=-999; this.lastHpRenderAt=-999; this.hpDirty=true; this.group=scene.add.group(); this.draw(); }
   draw(){
     const d=this.def,s=d.size*(this.elite?1.12:1);
     this.drawSize=s;
@@ -299,6 +299,7 @@ class Enemy {
     this.hpBg=this.scene.add.rectangle(this.x,this.y-s*1.45,barWidth,7,0x07100d,.9).setStrokeStyle(1,0xffffff,.16).setDepth(11);
     this.hpBar=this.scene.add.rectangle(this.x,this.y-s*1.45,barWidth,7,this.elite?0xffd86d:0x9dff87).setDepth(12);
     this.group.addMultiple([this.nameTag,this.hpBg,this.hpBar]);
+    if(this.type==='trike'){this.shieldBg=this.scene.add.rectangle(this.x,this.y-s*1.76,barWidth,4,0x07100d,.9).setStrokeStyle(1,0x9fdcff,.55).setDepth(11);this.shieldBar=this.scene.add.rectangle(this.x,this.y-s*1.76,barWidth,4,0x77d8ff).setDepth(12);this.group.addMultiple([this.shieldBg,this.shieldBar]);}
     this.body.setInteractive({useHandCursor:true}).on('pointerover',()=>this.nameTag.setAlpha(1)).on('pointerout',()=>this.nameTag.setAlpha(0)).on('pointerdown',()=>{this.nameTag.setAlpha(1);this.scene.time.delayedCall(1200,()=>this.nameTag?.setAlpha(0));});
   }
   damage(amount,type,slow){
@@ -357,6 +358,7 @@ class Enemy {
       const pct=Math.max(0,this.hp/this.maxHp);
       this.hpBg.setPosition(this.x,barY);
       this.hpBar.setPosition(this.x-(this.hpWidth-this.hpWidth*pct)/2,barY).setSize(this.hpWidth*pct,7);
+      if(this.shieldBar){const shieldPct=Math.max(0,Math.min(1,this.shield/this.maxShield));const shieldY=this.y-s*1.76;this.shieldBg.setPosition(this.x,shieldY);this.shieldBar.setPosition(this.x-(this.hpWidth-this.hpWidth*shieldPct)/2,shieldY).setSize(this.hpWidth*shieldPct,4);}
       this.lastHpRenderAt=now;
       this.hpDirty=false;
     }
