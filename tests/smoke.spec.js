@@ -494,6 +494,22 @@ test('campaign completion records and displays sector mastery medals', async ({ 
   expect(result.panel).toContain('Veteran builder');
 });
 
+test('map selection shows saved sector mastery progress', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const result = await page.evaluate(() => {
+    window.__JO_DEBUG.PROGRESS.medals.jungle = ['perfect', 'lean'];
+    window.__JO_DEBUG.UI.renderMaps();
+    const jungle = [...document.querySelectorAll('#mapList button')].find(button => button.textContent.includes('Jungle Perimeter'));
+    return { text: jungle.textContent, label: jungle.getAttribute('aria-label'), title: jungle.title };
+  });
+
+  expect(result.text).toContain('★ 2/3');
+  expect(result.label).toContain('2 of 3 mastery medals');
+  expect(result.title).toContain('2/3 mastery medals');
+});
+
 test('desktop command rail keeps core controls visible without scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');

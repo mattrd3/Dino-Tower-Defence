@@ -35,6 +35,9 @@
   function masterySummary(mapId) {
     return `${(PROGRESS.medals?.[mapId] || []).length}/${MEDALS.length} mastery medals`;
   }
+  function masteryCount(mapId) {
+    return (PROGRESS.medals?.[mapId] || []).length;
+  }
   function renderMedals(mapId) {
     const target = document.getElementById('completionMedals');
     if (!target) return;
@@ -92,8 +95,16 @@
       item.classList.toggle('mapLocked', !unlocked);
       item.classList.toggle('mapCurrent', STATE.mapId === map.id);
       const reward = rewardFor(map.id);
-      item.title = unlocked ? `${mapConfigFor(map.id).modifier?.name || 'Sector modifier'}${reward ? ` · Reward: ${reward.name}` : ''}` : 'Clear the prior sector to unlock.';
-      if (reward && PROGRESS.rewards?.[map.id] && !item.textContent.includes('✓ PERK')) item.textContent += '  ✓ PERK';
+      const medals = masteryCount(map.id);
+      const stars = '★'.repeat(PROGRESS.stars?.[map.id] || 0);
+      const perk = reward && PROGRESS.rewards?.[map.id] ? ' · ✓ PERK' : '';
+      item.title = unlocked ? `${mapConfigFor(map.id).modifier?.name || 'Sector modifier'} · ${medals}/${MEDALS.length} mastery medals${reward ? ` · Reward: ${reward.name}` : ''}` : 'Clear the prior sector to unlock.';
+      item.textContent = unlocked
+        ? `${index + 1}. ${map.name}${stars ? ` ${stars}` : ''} · ★ ${medals}/${MEDALS.length}${perk}`
+        : `${index + 1}. ${map.name} 🔒`;
+      item.setAttribute('aria-label', unlocked
+        ? `${map.name}, ${stars ? `${stars} earned` : 'no stars yet'}, ${medals} of ${MEDALS.length} mastery medals${perk ? ', perk unlocked' : ''}${STATE.mapId === map.id ? ', current sector' : ''}`
+        : `${map.name}, locked`);
     });
   };
   function mapConfigFor(id) { return MAP_CONFIG[id] || MAP_CONFIG.jungle; }
@@ -151,5 +162,5 @@
     document.getElementById('retryRunBtn').onclick = () => window.location.reload();
   }
 
-  window.__JO_CAMPAIGN = { REWARDS, MEDALS, rewardSummary, showRunSummary, renderMedals, masterySummary };
+  window.__JO_CAMPAIGN = { REWARDS, MEDALS, rewardSummary, showRunSummary, renderMedals, masterySummary, masteryCount };
 })();
