@@ -92,7 +92,7 @@ test('settings exposes progress backup and performance diagnostics', async ({ pa
   await expect(page.locator('#copyProgress')).toBeVisible();
   await expect(page.locator('#importProgress')).toBeVisible();
   await expect(page.locator('#copyDiagnostics')).toBeVisible();
-  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.3');
+  await expect(page.locator('#performanceSummary')).toContainText('Build: 0.12.4');
   await expect(page.locator('#performanceSummary')).toContainText('Long frames:');
   await expect(page.locator('#installStatus')).toContainText('Offline play');
 });
@@ -941,6 +941,22 @@ test('wave ten completion offers next level and survival without auto-advancing'
   await expect(page.locator('[data-testid="level-complete"]')).toBeHidden();
   expect(await page.evaluate(() => ({ paused: window.__JO_DEBUG.STATE.paused, wave: window.__JO_DEBUG.STATE.wave }))).toEqual({ paused: false, wave: 10 });
   await expect(page.locator('[data-testid="start-wave"]')).toHaveText('START SURVIVAL WAVE');
+});
+
+test('a new sector score is called out on campaign completion', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+  const result = await page.evaluate(() => {
+    const scene = window.__JO_SCENE;
+    const state = window.__JO_DEBUG.STATE;
+    window.__JO_DEBUG.resetRun();
+    state.wave = 10; state.activeWaves = 1;
+    state.recordStart = { campaign: 10, survival: 0, score: 100 };
+    state.runStats = { startedAt: Date.now(), kills: 20, towersBuilt: 3, upgrades: 2, leaks: 0, score: 420 };
+    scene.allWavesComplete();
+    return document.querySelector('#completionRecord')?.textContent;
+  });
+  expect(result).toContain('NEW SECTOR SCORE · 420');
 });
 
 test('mobile portrait layout keeps controls reachable', async ({ browser }) => {
