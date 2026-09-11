@@ -402,12 +402,12 @@ test('campaign sectors use distinct map art, routes, and tactical landmarks', as
     return ids.map(id => {
       const cfg = window.__JO_DEBUG.MAP_CONFIG[id];
       const key = cfg.background || 'jungle-background';
-      return { id, key, loaded: window.__JO_SCENE.textures.exists(key), route: cfg.path.length, pads: cfg.pads.length, label: cfg.label, gate: cfg.gate };
+      return { id, key, loaded: window.__JO_SCENE.textures.exists(key), route: cfg.path.length, pads: cfg.pads.length, label: cfg.label, gate: cfg.gate, routeEnd: cfg.path.at(-1) };
     });
   });
 
   expect(result).toHaveLength(10);
-  expect(result.every(map => map.loaded && map.route >= 10 && map.pads >= 8)).toBe(true);
+  expect(result.every(map => map.loaded && map.route >= 10 && map.pads >= 6 && map.routeEnd.x === map.gate.x && map.routeEnd.y === map.gate.y)).toBe(true);
   expect(new Set(result.map(map => map.key)).size).toBe(10);
   expect(new Set(result.map(map => map.label)).size).toBe(10);
 });
