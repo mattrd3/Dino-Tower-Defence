@@ -64,7 +64,7 @@ const STORY_BEATS = [
 const STORY_ART = {
   bloom:'story-great-bloom', twinwater:'story-great-bloom-twinwater', orchard:'story-great-bloom-orchard', amber:'story-great-bloom-amber', cloudstep:'story-great-bloom-cloudstep', fireflower:'story-great-bloom-fireflower', skyneedle:'story-great-bloom-skyneedle'
 };
-const STORY_ART_VERSION = 3;
+const STORY_ART_VERSION = 4;
 const STORY_SEQUENCES = {
   jungle:{
     intro:{eyebrow:'WAYFINDER LOG 01 · GREAT BLOOM',title:'The first trail',body:'The Great Bloom is early. Its bright pollen has muddled the herd’s old instinct for safe routes. You are the nearest Wayfinder: relight the Meadow Beacon and lead them home.',art:STORY_ART.bloom},
@@ -528,23 +528,24 @@ class GameScene extends Phaser.Scene {
   playStoryCard(title,body,onClose,options={}){
     const artKey=options.art;
     const hasArt=artKey&&this.textures.exists(artKey);
-    const bg=this.add.rectangle(640,360,1120,560,0x06100d,.98).setStrokeStyle(3,0xe8d18a,.92).setDepth(40);
-    const inner=this.add.rectangle(640,360,1096,536,0x10251c,.96).setStrokeStyle(1,0xffffff,.2).setDepth(40);
+    const bg=this.add.rectangle(640,360,1120,560,0xffe8bd,.98).setStrokeStyle(4,0x9c6744,.95).setDepth(40);
+    const inner=this.add.rectangle(640,360,1096,536,0xf7c981,.96).setStrokeStyle(2,0xfff6dc,.85).setDepth(40);
     const objects=[bg,inner];
     if(artKey&&this.textures.exists(artKey)){
       const maskShape=this.add.graphics().fillStyle(0xffffff).fillRect(102,92,1076,536).setDepth(40);
       const art=this.add.image(640,360,artKey).setDisplaySize(1076,606).setDepth(41);
       art.setMask(maskShape.createGeometryMask());
-      const tint=this.add.rectangle(640,360,1076,536,0x07110d,.17).setDepth(42);
+      const tint=this.add.rectangle(640,360,1076,536,0x4f2c22,.12).setDepth(42);
       objects.push(maskShape,art,tint);
     }
-    const textPanel=this.add.rectangle(360,360,505,536,0x07130ef0,hasArt?.88:.96).setDepth(43);
-    const panelEdge=this.add.rectangle(112,360,8,536,0xffdc79,.95).setDepth(44);
-    const eyebrow=this.add.text(144,150,options.eyebrow||'WAYFINDER FIELD JOURNAL',{fontSize:'14px',fontStyle:'bold',color:'#ffe6a1',letterSpacing:2}).setDepth(45);
-    const t1=this.add.text(144,190,title,{fontSize:'42px',fontStyle:'bold',color:'#f7fff0',wordWrap:{width:430}}).setDepth(45);
-    const t2=this.add.text(144,275,body,{fontSize:'21px',color:'#e2eee2',lineSpacing:8,wordWrap:{width:420}}).setDepth(45);
-    const t3=this.add.text(144,526,'TAP TO CONTINUE  ›',{fontSize:'17px',fontStyle:'bold',color:'#ffe58a'}).setDepth(45);
-    const t4=this.add.text(144,560,'ESC skips the briefing · Replay from Settings',{fontSize:'13px',color:'#b6c9ba'}).setDepth(45);
+    const textPanel=this.add.rectangle(360,360,505,536,0xfff6df,hasArt?.93:.98).setDepth(43);
+    const panelEdge=this.add.rectangle(112,360,8,536,0xe89158,.95).setDepth(44);
+    const textStyle={fontFamily:'Trebuchet MS, Arial, sans-serif'};
+    const eyebrow=this.add.text(144,150,options.eyebrow||'WAYFINDER FIELD JOURNAL',{...textStyle,fontSize:'14px',fontStyle:'bold',color:'#b45d3c',letterSpacing:2}).setDepth(45);
+    const t1=this.add.text(144,190,title,{...textStyle,fontSize:'42px',fontStyle:'bold',color:'#58392b',wordWrap:{width:430}}).setDepth(45);
+    const t2=this.add.text(144,275,body,{...textStyle,fontSize:'21px',color:'#6e4b39',lineSpacing:8,wordWrap:{width:420}}).setDepth(45);
+    const t3=this.add.text(144,526,'TAP TO CONTINUE  ›',{...textStyle,fontSize:'17px',fontStyle:'bold',color:'#bd683f'}).setDepth(45);
+    const t4=this.add.text(144,560,'ESC skips the briefing · Replay from Settings',{...textStyle,fontSize:'13px',color:'#92715a'}).setDepth(45);
     objects.push(textPanel,panelEdge,eyebrow,t1,t2,t3,t4);
     const close=()=>{objects.forEach(x=>x.destroy());this.input.keyboard?.off('keydown-ESC',close);onClose?.();};
     this.input.keyboard?.once('keydown-ESC',close);
