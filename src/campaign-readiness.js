@@ -146,7 +146,7 @@
       : run.upgrades === 0 ? 'Upgrade a key tower before the armoured waves arrive.'
       : run.leaks >= 4 ? 'Shift Cryo toward the final bend to create more gate time.'
       : 'Your line held for a while—use the Next Wave intel to counter the next threat type.';
-    showRunSummary('OUTPOST OVERRUN', stats, advice, false, focus);
+    showRunSummary('TRAIL LOST', stats, advice, false, focus);
   };
 
   const originalBreach = Enemy.prototype.breach;

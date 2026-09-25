@@ -134,7 +134,7 @@
         <label class="settingsControl" for="difficultyMode"><span>Challenge level</span><select id="difficultyMode"><option value="scout">Scout — gentler enemy health</option><option value="standard">Standard — intended experience</option><option value="veteran">Veteran — tougher, richer rewards</option></select></label>
         <button id="resetTutorial" type="button">Replay Tutorial</button>
         <div class="settingsLabel">Install & Offline</div>
-        <button id="installApp" type="button" class="hidden">Install Jurassic Outpost</button>
+        <button id="installApp" type="button" class="hidden">Install Wayfinder Wilds</button>
         <button id="updateApp" type="button" class="hidden">Update Game</button>
         <div id="installStatus" class="settingsNote">Offline play is prepared after the first successful load.</div>
         <div class="settingsLabel">Saved Progress</div>

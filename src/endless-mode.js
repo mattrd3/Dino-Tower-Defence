@@ -140,7 +140,12 @@
     STATE.timer = Math.min(STATE.timer, 0);
     updateProgress();
     recordSurvivalProgress();
-    if (STATE.wave === 6) UI.log('Elite variants now detected.');
+    if (STATE.wave === 6) UI.log('Large herd leaders now detected.');
+    const routeEvent = mapConfig().routeEvents?.[STATE.wave];
+    if (routeEvent) {
+      this.tacticalAlert?.('NEW TRAIL OPEN', 0xffe58a);
+      UI.log(routeEvent);
+    }
     if (STATE.wave === CAMPAIGN_WAVES || (survivalLevel > 0 && survivalLevel % 5 === 0)) this.bossWarning();
     UI.log(survivalLevel > 0 ? `Survival Wave ${survivalLevel} launched.` : `Wave ${STATE.wave} launched.`);
     UI.render();

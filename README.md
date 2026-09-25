@@ -1,15 +1,16 @@
-# Jurassic Outpost
+# Wayfinder Wilds
 
-A Phaser-based dinosaur tower-defence game. v0.12.3 delivers a ten-sector campaign, Endless Survival, illustrated mission story cards, local production assets, offline/PWA support, accessibility options, performance diagnostics, persistent sector-mastery medals with pre-deployment planning, rewarding daily field assignments, completion streak tracking, campaign-wide mastery records, per-sector high scores, reliable enemy support abilities, true Raptor opening sprints, recoverable Triceratops shields with a live shield bar, adaptive role-aware tower targeting, deliberate armoured-healer threat packs, and a compact mobile-safe tower priority readout. Jungle Perimeter is the publication-quality vertical slice and production template for future sectors.
+A colourful Phaser dinosaur tower-defence adventure set during the Great Bloom. Players are Wayfinders who guide natural dinosaur migrations safely home by relighting a chain of ancient Waystones. The campaign has seven distinct sectors, illustrated story cards, multi-entrance routes, trails that open during a mission, Endless Survival, local production assets, offline/PWA support, accessibility options, and persistent campaign records.
 
 ## What is included
 
 - `index.html` — the complete playable MVP
 - Phaser bundled locally for reliable loading and offline support
-- Jungle Perimeter map
-- 3 visually distinct tower types: Ranger, Cannon, Cryo
+- Seven Great Bloom sectors: Meadow Beacon, Twinwater Crossing, Sunken Orchard, Amber Quarry, Cloudstep Terraces, Fireflower Basin, and Skyneedle Beacon
+- Multi-entrance and mid-mission trail-opening encounters
+- 3 visually distinct Wayfinder tools: Trailcaller, Stonepulse, Mist Lantern
 - 5 enemy types: Compy, Raptor, Triceratops, Dilophosaur, Rex Alpha
-- 10 campaign waves followed by Endless Survival
+- 10 campaign waves per sector followed by Endless Survival
 - Production dinosaur artwork for all five enemy classes
 - Illustrated field-journal briefing and first-run interactive tutorial
 - Distinct weapon, impact, frost, defeat and breach feedback

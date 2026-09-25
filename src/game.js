@@ -1,16 +1,13 @@
 window.__JO_READY = false;
 
 const MAPS = [
-  {id:'jungle',name:'Jungle Perimeter'},
-  {id:'canyon',name:'Service Road'},
-  {id:'marsh',name:'Quarry Ravine'},
-  {id:'volcano',name:'Research Marsh'},
-  {id:'ruins',name:'Ruined Visitor Centre'},
-  {id:'river',name:'Containment Paddocks'},
-  {id:'crater',name:'Cliffside Relay'},
-  {id:'night',name:'Fossil Dig Site'},
-  {id:'citadel',name:'Radio Tower'},
-  {id:'core',name:'Extraction Zone'}
+  {id:'jungle',name:'Meadow Beacon'},
+  {id:'canyon',name:'Twinwater Crossing'},
+  {id:'marsh',name:'Sunken Orchard'},
+  {id:'volcano',name:'Amber Quarry'},
+  {id:'river',name:'Cloudstep Terraces'},
+  {id:'night',name:'Fireflower Basin'},
+  {id:'citadel',name:'Skyneedle Beacon'}
 ];
 const MAP_CONFIG = {
   jungle:{bg:0x58a95b,terrain:[0x72c96c,0x4f9b55,0x3d8549,0x8fd071],gate:{x:1154,y:454},path:[{x:46,y:471},{x:137,y:472},{x:167,y:436},{x:204,y:395},{x:243,y:352},{x:287,y:342},{x:338,y:336},{x:395,y:331},{x:434,y:305},{x:450,y:280},{x:465,y:250},{x:480,y:220},{x:495,y:195},{x:510,y:178},{x:535,y:170},{x:570,y:174},{x:610,y:186},{x:637,y:201},{x:660,y:261},{x:700,y:305},{x:757,y:329},{x:811,y:326},{x:848,y:299},{x:873,y:234},{x:903,y:200},{x:934,y:196},{x:985,y:222},{x:1037,y:235},{x:1077,y:269},{x:1117,y:325},{x:1145,y:391},{x:1154,y:454}],pads:[[493,160],[376,287],[596,235],[763,258],[1030,312],[791,386],[307,411],[130,416]],difficulty:1,label:'Training Sector',modifier:{name:'Canopy cover',detail:'Dinosaur movement is 8% slower in the canopy.',speed:.92}},
@@ -24,75 +21,89 @@ MAP_CONFIG.crater={background:'cliffside-relay-background',bg:0x26343d,terrain:[
 MAP_CONFIG.night={background:'fossil-dig-site-background',bg:0x2d302a,terrain:[0x4c4a3d,0x766d50,0x1f2622,0x958361],gate:{x:1192,y:89},path:[{x:24,y:675},{x:167,y:622},{x:335,y:481},{x:340,y:352},{x:193,y:243},{x:237,y:191},{x:387,y:129},{x:538,y:123},{x:678,y:141},{x:839,y:229},{x:1072,y:251},{x:1157,y:211},{x:1110,y:137},{x:1184,y:79},{x:1192,y:89}],pads:[[144,228],[263,488],[409,439],[464,145],[749,235],[812,149],[1187,183]],difficulty:1.45,label:'Hidden Chamber',modifier:{name:'Excavation lights',detail:'Ranger fire rate improves 10% around the dig.',rangerRate:.9}};
 MAP_CONFIG.citadel={background:'radio-tower-background',bg:0x1b2d31,terrain:[0x25474c,0x2f6469,0x123337,0x4f8388],gate:{x:1195,y:83},path:[{x:21,y:664},{x:409,y:468},{x:791,y:460},{x:955,y:419},{x:991,y:391},{x:991,y:349},{x:901,y:301},{x:887,y:264},{x:1095,y:180},{x:1157,y:134},{x:1165,y:82},{x:1195,y:83}],pads:[[193,513],[387,432],[527,503],[740,417],[915,381],[970,282],[1040,153]],difficulty:1.53,label:'Main Transmitter',modifier:{name:'Signal lock',detail:'Cryo towers gain +10 range around the transmitter.',cryoRange:10}};
 MAP_CONFIG.core={background:'extraction-zone-background',bg:0x2c1218,terrain:[0x490f1f,0x7b1f32,0x2a0812,0xb23a52],gate:{x:1192,y:93},path:[{x:21,y:697},{x:202,y:653},{x:357,y:580},{x:461,y:497},{x:562,y:486},{x:692,y:545},{x:871,y:515},{x:925,y:456},{x:821,y:397},{x:812,y:345},{x:986,y:269},{x:971,y:174},{x:1004,y:123},{x:1164,y:34},{x:1192,y:93}],pads:[[271,535],[508,451],[684,491],[772,334],[919,164],[973,448],[1061,263]],difficulty:1.62,label:'Extraction Protocol',modifier:{name:'Last stand',detail:'Start with 40 additional emergency credits.',startingCredits:40}};
+// The Great Bloom campaign deliberately uses distinct route shapes and entrances.  Routes
+// marked with minWave join the migration later in the mission.
+Object.assign(MAP_CONFIG,{
+  jungle:{...MAP_CONFIG.jungle,background:null,bg:0x4f9e6b,label:'First Waystone',modifier:{name:'Soft meadow',detail:'Bloom pollen slows the first herd by 8%.',speed:.92}},
+  canyon:{...MAP_CONFIG.canyon,background:null,bg:0x4b86a2,label:'River confluence',routes:[
+    {points:[{x:24,y:150},{x:185,y:205},{x:342,y:282},{x:532,y:365},{x:690,y:350},{x:847,y:247},{x:1040,y:167},{x:1188,y:84}]},
+    {points:[{x:24,y:620},{x:207,y:579},{x:383,y:493},{x:532,y:365},{x:690,y:350},{x:847,y:247},{x:1040,y:167},{x:1188,y:84}]}
+  ],pads:[[210,348],[402,345],[540,430],[680,262],[832,337],[994,213],[1118,184]],modifier:{name:'Two crossings',detail:'Two herds share the central bridge—build coverage on both banks.',cannonSplash:1.15}},
+  marsh:{...MAP_CONFIG.marsh,background:null,bg:0x768d5b,label:'Rootwater orchard',routes:[
+    {points:[{x:28,y:635},{x:180,y:556},{x:280,y:448},{x:425,y:420},{x:606,y:482},{x:790,y:402},{x:960,y:257},{x:1200,y:86}]},
+    {points:[{x:30,y:125},{x:192,y:182},{x:320,y:274},{x:425,y:420},{x:606,y:482},{x:790,y:402},{x:960,y:257},{x:1200,y:86}]}
+  ],pads:[[130,390],[293,356],[459,334],[620,406],[765,331],[958,353],[1090,205]],modifier:{name:'Fallen fruit',detail:'Rangers gain +12 range across the open orchard.',rangerRange:12}},
+  volcano:{...MAP_CONFIG.volcano,background:null,bg:0xc4764e,label:'Echo works',routes:[
+    {points:[{x:35,y:110},{x:230,y:170},{x:430,y:248},{x:590,y:350},{x:795,y:327},{x:1010,y:446},{x:1212,y:610}]},
+    {points:[{x:70,y:668},{x:246,y:583},{x:421,y:510},{x:590,y:350},{x:795,y:327},{x:1010,y:446},{x:1212,y:610}],minWave:5}
+  ],pads:[[158,255],[331,326],[506,301],[612,443],[786,245],[933,365],[1095,511]],modifier:{name:'Resonant stone',detail:'Cannon blasts gain 20% radius around the amber seam.',cannonSplash:1.2},routeEvents:{5:'A rumble opens the lower trail — a second herd is joining the migration.'}},
+  river:{...MAP_CONFIG.river,background:null,bg:0x7c84b8,label:'Three terraces',routes:[
+    {points:[{x:28,y:667},{x:225,y:590},{x:408,y:485},{x:570,y:388},{x:752,y:305},{x:960,y:189},{x:1186,y:78}]},
+    {points:[{x:31,y:360},{x:210,y:393},{x:408,y:485},{x:570,y:388},{x:752,y:305},{x:960,y:189},{x:1186,y:78}],minWave:4},
+    {points:[{x:42,y:88},{x:232,y:163},{x:402,y:275},{x:570,y:388},{x:752,y:305},{x:960,y:189},{x:1186,y:78}],minWave:7}
+  ],pads:[[186,485],[375,372],[515,464],[649,293],[805,365],[951,256],[1081,144]],modifier:{name:'Terrace call',detail:'Every new terrace adds a migration entrance—keep the central rise covered.',eliteReward:1.2},routeEvents:{4:'The middle terrace lights up — watch the new entrance.',7:'The high terrace blooms — all three herds are now moving.'}},
+  night:{...MAP_CONFIG.night,background:null,bg:0x975a67,label:'Bloom basin',routes:[
+    {points:[{x:22,y:664},{x:180,y:574},{x:338,y:438},{x:516,y:300},{x:701,y:264},{x:898,y:313},{x:1040,y:198},{x:1192,y:89}]},
+    {points:[{x:34,y:104},{x:184,y:177},{x:346,y:246},{x:516,y:300},{x:701,y:264},{x:898,y:313},{x:1040,y:198},{x:1192,y:89}],minWave:5}
+  ],pads:[[160,345],[301,379],[462,206],[616,340],[757,231],[915,248],[1083,184]],modifier:{name:'Fireflower glow',detail:'Rangers fire 10% faster in the luminous basin.',rangerRate:.9},routeEvents:{5:'A flowerbed bursts into light — the upper trail is now active.'}},
+  citadel:{...MAP_CONFIG.citadel,background:null,bg:0x3c6982,label:'The last waystone',routes:[
+    {points:[{x:24,y:654},{x:221,y:575},{x:423,y:500},{x:630,y:460},{x:828,y:348},{x:1035,y:240},{x:1195,y:83}]},
+    {points:[{x:24,y:342},{x:214,y:366},{x:423,y:500},{x:630,y:460},{x:828,y:348},{x:1035,y:240},{x:1195,y:83}],minWave:4},
+    {points:[{x:32,y:82},{x:201,y:143},{x:400,y:269},{x:630,y:460},{x:828,y:348},{x:1035,y:240},{x:1195,y:83}],minWave:7}
+  ],pads:[[190,467],[367,407],[523,507],[694,384],[862,410],[990,281],[1096,159]],modifier:{name:'Skyneedle chorus',detail:'Three migration paths converge at the final Waystone.',cryoRange:10},routeEvents:{4:'The north beacon answers — another herd joins the call.',7:'The final beacon wakes. Hold every approach.'}}
+});
 const STORY_BEATS = [
-  'Fresh tracks cross the fossil layer. The dig has uncovered an island that was meant to stay hidden.',
-  'The abandoned base has power. The service road leads to a heavier answer in the quarry.',
-  'The seismic cannon is online. Cold blue lights ahead mark an old specimen research annex.',
-  'The Cryo systems reveal containment files: this was never just a fossil expedition.',
-  'An archive in the ruined visitor centre holds the original evacuation protocol.',
-  'The security grid points every nearby herd toward the radio tower. Something is leading them.',
-  'A voice reaches the cliff relay: repair the main transmitter and hold for extraction.',
-  'The dig site exposes a buried containment chamber—and the reason the island woke up.',
-  'The main tower is ready. One distress call will bring help and every dinosaur on the island.',
-  'Extraction is inbound. Hold the landing zone until the helicopter touches down.',
-  'The team escapes Isla Vela, but a distant offshore roar promises the breach is not over.'
+  'The Great Bloom has begun early. Its glowing pollen is confusing every migration trail.',
+  'Two herds meet at the river; guide both toward the safe crossing.',
+  'The orchard beacon has gone quiet, and the herd is following fallen fruit instead.',
+  'A buried amber seam is echoing the Bloom across the valley.',
+  'The high terraces light one by one as migration paths converge.',
+  'The Fireflower Basin holds the old route chart and the answer to the broken signal.',
+  'The Skyneedle Waystone can carry the correct call across the whole continent.'
 ];
 const STORY_ART = {
-  opening:'story-opening-dig', base:'story-base-escape', relay:'story-power-relay', quarry:'story-quarry-cannon', cryo:'story-cryo-lab', archive:'story-visitor-archive', paddocks:'story-containment-paddocks', cliff:'story-cliff-relay', dig:'story-dig-site', radio:'story-radio-tower', extraction:'story-extraction'
+  bloom:'story-great-bloom', twinwater:'story-great-bloom-twinwater', orchard:'story-great-bloom-orchard', amber:'story-great-bloom-amber', cloudstep:'story-great-bloom-cloudstep', fireflower:'story-great-bloom-fireflower', skyneedle:'story-great-bloom-skyneedle'
 };
-const STORY_ART_VERSION = 1;
+const STORY_ART_VERSION = 2;
 const STORY_SEQUENCES = {
   jungle:{
-    intro:{eyebrow:'FIELD LOG 01 · THE DIG',title:'Fresh tracks',body:'Elara Voss came to Isla Vela to study fossils. The tracks across the dig layer are fresh—and far too large to belong to any fossil.',art:STORY_ART.opening},
-    objective:'Reach the abandoned outpost and keep the evacuation gate open while the team restores perimeter power.',
-    outro:{eyebrow:'SECTOR SECURED · NEXT DEPLOYMENT',title:'Escape to the outpost',body:'The team reaches an abandoned containment base. Mara finds a live power relay on the service road—enough to wake the first defences.',art:STORY_ART.base}
+    intro:{eyebrow:'WAYFINDER LOG 01 · GREAT BLOOM',title:'The first trail',body:'The Great Bloom is early. Its bright pollen has muddled the herd’s old instinct for safe routes. You are the nearest Wayfinder: relight the Meadow Beacon and lead them home.',art:STORY_ART.bloom},
+    objective:'Guide the first confused herd past the Meadow Beacon without letting it cross into the village trail.',
+    outro:{eyebrow:'WAYSTONE LIT · NEXT JOURNEY',title:'The river is calling',body:'Tala’s map marks a second beacon at Twinwater. Two herds are heading for the same narrow crossing.'}
   },
   canyon:{
-    intro:{eyebrow:'FIELD LOG 02 · SERVICE ROAD',title:'Bring the lights back',body:'The road to the relay is still intact. Restore its power before the herd cuts the only route through the jungle.',art:STORY_ART.base},
-    objective:'Protect the relay yard. Use the long road bends to stop runners before they reach the utility gate.',
-    outro:{eyebrow:'RELAY ONLINE · NEXT DEPLOYMENT',title:'Heavy equipment bay',body:'Floodlights lead the team to a derelict quarry. Theo spots a seismic cannon beneath the vines—and something has clawed through the rock nearby.',art:STORY_ART.relay}
+    intro:{eyebrow:'WAYFINDER LOG 02 · TWINWATER',title:'Two trails, one bridge',body:'The east and west herds have both reached Twinwater. Keep them flowing across the safe bridge before they churn the riverbanks into a dead end.'},
+    objective:'Cover two entrances and guide both herds through the shared river crossing.',
+    outro:{eyebrow:'CROSSING SAFE · NEXT JOURNEY',title:'An orchard out of season',body:'Moss finds pollen drifting uphill toward Sunken Orchard. That should be impossible.'}
   },
   marsh:{
-    intro:{eyebrow:'FIELD LOG 03 · QUARRY RAVINE',title:'A louder answer',body:'The recovered seismic cannon can break up packed herds. The quarry loop is exposed, but its choke points are the best chance to test it.',art:STORY_ART.relay},
-    objective:'Hold the heavy-equipment loop and recover the Cannon system before the quarry gate fails.',
-    outro:{eyebrow:'CANNON RECOVERED · NEXT DEPLOYMENT',title:'Blue lights in the marsh',body:'The cannon is online. Beyond the ravine, a flooded research annex is still drawing power from somewhere beneath the water.',art:STORY_ART.quarry}
+    intro:{eyebrow:'WAYFINDER LOG 03 · SUNKEN ORCHARD',title:'Follow the fruit',body:'The orchard’s heavy bloom has lured two small herds away from their route. Reawaken its song posts before they trample the young trees.'},
+    objective:'Hold the orchard’s converging paths and keep the herd moving toward the next waystone.',
+    outro:{eyebrow:'ORCHARD SINGING · NEXT JOURNEY',title:'An echo in amber',body:'The pollen is not just drifting. It is resonating from deep inside the Amber Quarry.'}
   },
   volcano:{
-    intro:{eyebrow:'FIELD LOG 04 · RESEARCH MARSH',title:'The Cryo annex',body:'Half-submerged cooling systems are still running. Mara believes their field projector can slow anything that gets too close to the gate.',art:STORY_ART.quarry},
-    objective:'Defend the boardwalk and restart the Cryo annex while enemies cross the flooded marsh.',
-    outro:{eyebrow:'CRYO SYSTEMS ONLINE · NEXT DEPLOYMENT',title:'The containment files',body:'The lab records reveal the truth: Isla Vela was a dinosaur containment project. An archive at the visitor centre may hold the evacuation plan.',art:STORY_ART.cryo}
-  },
-  ruins:{
-    intro:{eyebrow:'FIELD LOG 05 · VISITOR CENTRE',title:'The cover story',body:'Behind the abandoned exhibits is a sealed archive. The open plazas offer long sightlines, but nowhere to hide from a breach.',art:STORY_ART.cryo},
-    objective:'Secure the archive route and recover the original evacuation records.',
-    outro:{eyebrow:'ARCHIVE RECOVERED · NEXT DEPLOYMENT',title:'Every herd is moving',body:'The records point to the containment paddocks. Their security grid is broadcasting a signal that is drawing dinosaurs toward the radio tower.',art:STORY_ART.archive}
+    intro:{eyebrow:'WAYFINDER LOG 04 · AMBER QUARRY',title:'The stone that sings',body:'A seam of amber is carrying the Great Bloom farther than it should. When the quarry rumbles, a lower migration trail will crack open.'},
+    objective:'Use the quarry’s broad loops to manage armoured herd leaders and the new lower trail.',
+    outro:{eyebrow:'ECHO QUIETED · NEXT JOURNEY',title:'Lights on the terraces',body:'The resonance points to Cloudstep, where three mountain paths are beginning to glow at once.'}
   },
   river:{
-    intro:{eyebrow:'FIELD LOG 06 · CONTAINMENT PADDOCKS',title:'Security grid',body:'Bent gates and fresh claw marks confirm the paddocks failed from the inside. Restore the grid before the next herd reaches the base.',art:STORY_ART.archive},
-    objective:'Rebuild the security line across the multi-gate paddocks and eliminate elite threats for extra resources.',
-    outro:{eyebrow:'GRID RESTORED · NEXT DEPLOYMENT',title:'A faint answer',body:'A damaged relay on the cliffs catches a broken transmission. Someone is listening—but only the main radio tower has enough range for rescue.',art:STORY_ART.paddocks}
-  },
-  crater:{
-    intro:{eyebrow:'FIELD LOG 07 · CLIFFSIDE RELAY',title:'Make contact',body:'The road clings to the cliff above the ocean. Get the relay working and hold the ascent long enough to hear the response.',art:STORY_ART.paddocks},
-    objective:'Protect the exposed relay route; fast enemies lose speed on the steep climb but have nowhere else to go.',
-    outro:{eyebrow:'CONTACT ESTABLISHED · NEXT DEPLOYMENT',title:'Back to the dig',body:'Rescue Six can hear the team. The pilot needs the main transmitter—and the old dig site may explain why every herd is converging there.',art:STORY_ART.cliff}
+    intro:{eyebrow:'WAYFINDER LOG 05 · CLOUDSTEP',title:'The terraces wake',body:'The old terrace lights are switching on one by one. Each light calls a new herd onto the mountain route—keep the central rise protected.'},
+    objective:'Manage a third entrance as the terraces wake and guide every herd through the same high pass.',
+    outro:{eyebrow:'TERRACES CALM · NEXT JOURNEY',title:'A map in the flowers',body:'Tala finds the original migration chart: the final instruction is hidden in Fireflower Basin.'}
   },
   night:{
-    intro:{eyebrow:'FIELD LOG 08 · FOSSIL DIG SITE',title:'What woke up',body:'The excavation has broken into a hidden containment chamber beneath the fossil bed. The team must reach its sealed service exit.',art:STORY_ART.cliff},
-    objective:'Hold the excavation track and stop the herd from overrunning the newly exposed chamber.',
-    outro:{eyebrow:'CHAMBER EXPOSED · NEXT DEPLOYMENT',title:'One call for help',body:'The dig proves the containment program never ended. Repairing the radio tower will summon rescue—and every creature on the island.',art:STORY_ART.dig}
+    intro:{eyebrow:'WAYFINDER LOG 06 · FIREFLOWER',title:'The basin remembers',body:'At the heart of the Bloom, the fireflowers reveal the old route chart. A sudden blossom will open an upper trail—be ready to guide it.'},
+    objective:'Keep the basin’s shifting flower paths safe long enough to recover the final Waystone song.',
+    outro:{eyebrow:'ROUTE RESTORED · FINAL JOURNEY',title:'Skyneedle is waiting',body:'The correct migration call is ready. Carry it to Skyneedle before every herd reaches the wrong horizon.'}
   },
   citadel:{
-    intro:{eyebrow:'FIELD LOG 09 · RADIO TOWER',title:'Send the signal',body:'The transmitter is intact but the storm has cut its power. Once it lights up, Rescue Six will know exactly where to find the team.',art:STORY_ART.dig},
-    objective:'Defend the main transmitter and use the signal site to extend Cryo coverage across the final approach.',
-    outro:{eyebrow:'DISTRESS CALL SENT · NEXT DEPLOYMENT',title:'Extraction inbound',body:'The helicopter is coming. The landing zone is open for one attempt only, and the alpha herd is already breaking through the perimeter.',art:STORY_ART.radio}
-  },
-  core:{
-    intro:{eyebrow:'FIELD LOG 10 · EXTRACTION ZONE',title:'Hold the landing zone',body:'Rescue Six is inbound. Keep the evacuation route clear until the helicopter touches down—there will not be a second pass.',art:STORY_ART.radio},
-    objective:'Defend the landing zone through the final assault. Emergency credits are available for the last stand.',
-    outro:{eyebrow:'EXTRACTION COMPLETE',title:'Off Isla Vela',body:'The team escapes as the outpost disappears beneath the storm. Far offshore, another roar answers the helicopter engines.',art:STORY_ART.extraction}
+    intro:{eyebrow:'WAYFINDER LOG 07 · SKYNEEDLE',title:'The last call',body:'Light the Skyneedle Waystone and every herd will hear the true route. Three paths will answer; keep the beacon shining until the Rex Alpha turns home.'},
+    objective:'Hold three converging migration paths through the final call and guide the whole Bloom safely onward.',
+    outro:{eyebrow:'THE GREAT BLOOM · GUIDED HOME',title:'Every trail glows',body:'Across the continent, the waystones answer one another. The herds turn toward their old paths, and a new Wayfinder’s first Bloom becomes a legend.'}
   }
 };
+const STORY_ART_BY_MAP = {jungle:STORY_ART.bloom,canyon:STORY_ART.twinwater,marsh:STORY_ART.orchard,volcano:STORY_ART.amber,river:STORY_ART.cloudstep,night:STORY_ART.fireflower,citadel:STORY_ART.skyneedle};
+Object.entries(STORY_SEQUENCES).forEach(([id,story]) => { story.intro.art ||= STORY_ART_BY_MAP[id]; story.outro.art ||= STORY_ART_BY_MAP[id]; });
 const SPEEDS = [0.5,1,2,3];
 const SAVE_KEY = 'jurassic-outpost-progress-v1';
 const TUTORIAL_KEY = 'jurassic-outpost-tutorial-v1';
@@ -121,9 +132,11 @@ function recordLongFrame(duration,source='game-loop'){
 window.__JO_PERF=PERF;
 
 const TOWERS = {
-  ranger:{name:'Ranger',path:'Sharpshooter',type:'pierce',cost:75,color:0x9fdcff,range:175,damage:14,rate:430,barrel:0xeafaff,perk:'Anti-light precision'},
-  cannon:{name:'Cannon',path:'Demolition',type:'blast',cost:120,color:0xffbf73,range:150,damage:32,rate:980,splash:65,barrel:0xffe0b8,perk:'Armour breaker'},
-  cryo:{name:'Cryo',path:'Containment',type:'frost',cost:100,color:0x9ef5ff,range:145,damage:8,rate:720,slow:.55,barrel:0xe0ffff,perk:'Slow and control'}
+  ranger:{name:'Trailcaller',path:'Wayfinding',type:'pierce',cost:75,color:0x9fdcff,range:175,damage:14,rate:430,barrel:0xeafaff,perk:'Fast, focused guidance'},
+  cannon:{name:'Stonepulse',path:'Echo Works',type:'blast',cost:120,color:0xffbf73,range:150,damage:32,rate:980,splash:65,barrel:0xffe0b8,perk:'Wide pulse for packed herds'},
+  cryo:{name:'Mist Lantern',path:'Bloomcraft',type:'frost',cost:100,color:0x9ef5ff,range:145,damage:8,rate:720,slow:.55,barrel:0xe0ffff,perk:'Calming slow field'},
+  beacon:{name:'Beacon Link',path:'Waystone craft',type:'frost',cost:145,color:0xffdf81,range:210,damage:7,rate:580,slow:.7,barrel:0xfff2bb,perk:'Long-range guiding pulse',unlockMap:'volcano'},
+  decoy:{name:'Bloom Lure',path:'Trail shaping',type:'frost',cost:110,color:0xf49ac8,range:160,damage:5,rate:390,slow:.64,barrel:0xffd2e7,perk:'Rapid calming lure',unlockMap:'night'}
 };
 
 const ENEMIES = {
@@ -147,7 +160,9 @@ const STATE = {credits:STARTING_CREDITS,lives:20,wave:0,maxWaves:10,type:'ranger
 let sceneRef;
 const el = id => document.getElementById(id);
 const mapConfig = () => MAP_CONFIG[STATE.mapId] || MAP_CONFIG.jungle;
-const route = () => mapConfig().path;
+const routes = () => (mapConfig().routes || [{points:mapConfig().path}]).map(routeDef => routeDef.points || routeDef);
+const activeRoutes = () => (mapConfig().routes || [{points:mapConfig().path}]).filter(routeDef => (routeDef.minWave || 1) <= Math.max(1, STATE.wave));
+const route = () => routes()[0];
 const padPositions = () => mapConfig().pads;
 function planWave(def){const remaining={...def},queue=[];while(remaining.trike&&remaining.dilo){queue.push('trike','dilo');remaining.trike--;remaining.dilo--;}const pressure=[];Object.entries(remaining).forEach(([type,count])=>{for(let i=0;i<count;i++)pressure.push(type);});Phaser.Utils.Array.Shuffle(pressure);return [...pressure,...queue];}
 
@@ -180,6 +195,7 @@ function enemyIntel(type){ return ({compy:'light swarm',raptor:'fast runner',tri
 function recommendedResponse(def){ const types=Object.keys(def||{}); if(types.includes('rex'))return 'Boss incoming: place Cryo at the gate and Cannons on the final bends.'; if(types.includes('trike')&&types.includes('dilo'))return 'Armour and healing incoming: Cannons first, then Cryo to isolate the healers.'; if(types.includes('trike'))return 'Shielded armour incoming: reinforce the curve with Cannons.'; if(types.includes('dilo'))return 'Healing pack incoming: use Cryo to separate targets, then focus fire.'; if(types.includes('raptor'))return 'Fast runners incoming: Rangers cover the early bends.'; return 'Light swarm incoming: a Ranger gives efficient early coverage.'; }
 function speedLabel(){ return STATE.speed === 0.5 ? 'x0.5' : `x${STATE.speed}`; }
 function mapName(){ return MAPS.find(m=>m.id===STATE.mapId)?.name||'Jungle Perimeter'; }
+function toolUnlocked(type){ const needed=TOWERS[type]?.unlockMap; return !needed || (PROGRESS.unlocked||[]).includes(needed); }
 function nextMap(){ const i=MAPS.findIndex(m=>m.id===STATE.mapId); return MAPS[i+1]||null; }
 function nextUnlockText(){ const next=nextMap(); if(!next)return 'All campaign sectors cleared. Awaiting the offshore threat.'; return (PROGRESS.unlocked||[]).includes(next.id) ? `${next.name} unlocked — finish current sector to deploy.` : `Finish this sector to unlock ${next.name}.`; }
 function storyForMap(id){ const i=Math.max(0,MAPS.findIndex(m=>m.id===id)); return STORY_BEATS[i]||STORY_BEATS[0]; }
@@ -187,7 +203,7 @@ function storyForMap(id){ const i=Math.max(0,MAPS.findIndex(m=>m.id===id)); retu
 const UI = {
   init(){
     this.credits=el('credits'); this.lives=el('lives'); this.wave=el('wave'); this.status=el('status'); this.start=el('startWave'); this.info=el('selectedInfo'); this.upgrade=el('upgradeBtn'); this.sell=el('sellBtn'); this.pause=el('pauseBtn'); this.speed=el('speedBtn'); this.logBox=el('log'); this.previewTitle=el('previewTitle'); this.previewList=el('previewList'); this.previewHint=el('previewHint'); this.cards=[...document.querySelectorAll('.towerCard')]; this.currentSector=el('currentSector'); this.sectorName=el('sectorName'); this.bestWave=el('bestWave'); this.bestScore=el('bestScore'); this.eliteKills=el('eliteKills'); this.mapList=el('mapList'); this.campaignNext=el('campaignNext');
-    this.cards.forEach(card => { const select=()=>{ STATE.type=card.dataset.type; this.cards.forEach(c=>c.classList.toggle('active',c===card)); this.log(`${TOWERS[STATE.type].name} selected — ${TOWERS[STATE.type].perk}.`); sceneRef?.highlightPads(); this.render(); }; card.onclick=select; card.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}}; });
+    this.cards.forEach(card => { const select=()=>{ const type=card.dataset.type;if(!toolUnlocked(type)){this.log(`${TOWERS[type].name} becomes available on a later Wayfinder journey.`);return;} STATE.type=type; this.cards.forEach(c=>c.classList.toggle('active',c===card)); this.log(`${TOWERS[STATE.type].name} selected — ${TOWERS[STATE.type].perk}.`); sceneRef?.highlightPads(); this.render(); }; card.onclick=select; card.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}}; });
     this.start.onclick = () => sceneRef?.startWave(); this.upgrade.onclick = () => sceneRef?.upgradeSelected(); this.sell.onclick = () => sceneRef?.sellSelected();
     this.pause.onclick = () => { STATE.paused = !STATE.paused; this.render(); };
     this.speed.onclick = () => { const i=SPEEDS.indexOf(STATE.speed); STATE.speed = SPEEDS[(i+1)%SPEEDS.length]; this.log(STATE.speed === 0.5 ? 'Child speed enabled: slower waves for younger players.' : `Speed set to ${speedLabel()}.`); this.render(); };
@@ -211,7 +227,7 @@ const UI = {
     if(this._renderPending){cancelAnimationFrame(this._renderFrame);this._renderPending=false;}
     PERF.uiRenders++;
     this.credits.textContent=STATE.credits; this.lives.textContent=STATE.lives; this.wave.textContent=`${STATE.wave}/${STATE.maxWaves}`; this.status.textContent=STATE.over?'Over':STATE.activeWaves>0?'Breach':STATE.wave>=STATE.maxWaves?'Secured':'Ready'; this.start.disabled=STATE.over||STATE.wave>=STATE.maxWaves; this.start.textContent = STATE.activeWaves > 0 && STATE.wave < STATE.maxWaves ? 'LAUNCH NEXT WAVE EARLY' : 'START NEXT WAVE'; this.pause.textContent=STATE.paused?'Resume':'Pause'; this.speed.textContent=speedLabel();
-    this.cards.forEach(card => card.classList.toggle('unaffordable', STATE.credits < TOWERS[card.dataset.type].cost)); this.renderProgress(); this.renderPreview(); sceneRef?.refreshInMapHud();
+    this.cards.forEach(card => { const def=TOWERS[card.dataset.type];card.classList.toggle('unaffordable', STATE.credits < def.cost);card.classList.toggle('lockedTool',!toolUnlocked(card.dataset.type)); }); this.renderProgress(); this.renderPreview(); sceneRef?.refreshInMapHud();
     if(!STATE.selected){ const d=TOWERS[STATE.type]; this.info.innerHTML=`Build mode: <strong>${d.name}</strong><br>${d.path} path · ${d.type}<br>${d.perk}<br>Hover a glowing pad to preview coverage.`; this.upgrade.disabled=true; this.sell.disabled=true; return; }
     const t=STATE.selected, cost=t.upgradeCost(); this.info.innerHTML=`<strong>${t.def.name}</strong> · L${t.level}/5 · ${t.def.path}<br>Damage ${Math.round(t.damage)} · Range ${Math.round(t.range)}<br>Priority: ${t.targetingLabel()}<br>${t.nextPerk()} · $${cost}`; this.upgrade.disabled=STATE.credits<cost||t.level>=5; this.sell.disabled=false;
   }
@@ -233,7 +249,7 @@ class Tower {
       this.turret=this.addPart(s.add.rectangle(this.x,this.y-2,34,20,this.def.color).setStrokeStyle(2,this.def.barrel).setDepth(11));
       this.barrel=this.addPart(s.add.rectangle(this.x+20,this.y-10,38,10,this.def.barrel).setRotation(-.14).setDepth(12));
     }
-    if(this.type==='cryo'){
+    if(this.type==='cryo'||this.type==='beacon'||this.type==='decoy'){
       this.turret=this.addPart(s.add.circle(this.x,this.y-6,17,this.def.color).setStrokeStyle(3,this.def.barrel).setDepth(11));
       this.barrel=this.addPart(s.add.circle(this.x,this.y-6,7,0xffffff,.86).setDepth(12));
     }
@@ -262,12 +278,12 @@ class Tower {
   }
   select(on){ this.rangeCircle.setVisible(on); this.drawBody(on); }
   upgradeCost(){ return Math.round(this.def.cost*(.7+this.level*.62)); } sellValue(){ return Math.round(this.def.cost*(.45+this.level*.18)); }
-  nextPerk(){ if(this.level>=5)return 'MAX: final upgrade installed'; if(this.type==='ranger')return this.level>=3?'Next: Overwatch targeting':'Next: Sharpshooter damage'; if(this.type==='cannon')return this.level>=3?'Next: Siege shell splash':'Next: Armour breaker'; return this.level>=3?'Next: Cryo lockdown':'Next: deeper slow field'; }
-  upgrade(){ if(this.level>=5)return; this.level++; if(this.type==='ranger'){this.damage*=1.5;this.range+=22;this.rate*=.88;} if(this.type==='cannon'){this.damage*=1.4;this.range+=12;this.rate*=.93;this.def.splash+=this.level>=4?20:12;} if(this.type==='cryo'){this.damage*=1.16;this.range+=16;this.rate*=.9;this.def.slow=Math.max(.28,this.def.slow-.075);} this.rangeCircle.setRadius(this.range); this.drawBody(this.rangeCircle.visible); this.scene.floatText(this.x,this.y-42,this.nextPerk().replace('Next: ','UPGRADE: '),0xa7ff8f); this.scene.pulse(this.x,this.y,0xa7ff8f,46); }
+  nextPerk(){ if(this.level>=5)return 'MAX: final upgrade installed'; if(this.type==='ranger')return this.level>=3?'Next: Overwatch targeting':'Next: Trailcaller damage'; if(this.type==='cannon')return this.level>=3?'Next: Resonant pulse radius':'Next: Herd-leader pulse'; if(this.type==='beacon')return 'Next: wider guiding light'; if(this.type==='decoy')return 'Next: faster lure rhythm'; return this.level>=3?'Next: Lantern lockdown':'Next: deeper mist field'; }
+  upgrade(){ if(this.level>=5)return; this.level++; if(this.type==='ranger'){this.damage*=1.5;this.range+=22;this.rate*=.88;} if(this.type==='cannon'){this.damage*=1.4;this.range+=12;this.rate*=.93;this.def.splash+=this.level>=4?20:12;} if(this.type==='cryo'||this.type==='beacon'||this.type==='decoy'){this.damage*=1.16;this.range+=16;this.rate*=.9;this.def.slow=Math.max(.28,this.def.slow-.075);} this.rangeCircle.setRadius(this.range); this.drawBody(this.rangeCircle.visible); this.scene.floatText(this.x,this.y-42,this.nextPerk().replace('Next: ','UPGRADE: '),0xa7ff8f); this.scene.pulse(this.x,this.y,0xa7ff8f,46); }
   destroy(){ this.parts.forEach(p=>p?.destroy()); }
   aimAt(target){ if(!target)return; const a=Phaser.Math.Angle.Between(this.x,this.y,target.x,target.y); if(this.turret&&this.type!=='cryo')this.turret.setRotation(a+Math.PI/2); if(this.barrel&&this.type!=='cryo')this.barrel.setRotation(a); }
   targetPriority(enemy){const priorities={ranger:{raptor:4,compy:2},cannon:{rex:5,trike:4},cryo:{dilo:5,rex:4,trike:2}};return priorities[this.type]?.[enemy.type]||0;}
-  targetingLabel(){return ({ranger:'Raptors → Compies',cannon:'Rex → Triceratops',cryo:'Dilophosaurs → Rex'})[this.type]||'Route progress';}
+  targetingLabel(){return ({ranger:'Raptors → Compies',cannon:'Rex → Triceratops',cryo:'Dilophosaurs → Rex',beacon:'Fast herd → leaders',decoy:'Nearest herd → runners'})[this.type]||'Route progress';}
   chooseTarget(candidates,rangeSq){let chosen=null,best=-Infinity;candidates.forEach(enemy=>{if(!enemy.alive)return;const dx=this.x-enemy.x,dy=this.y-enemy.y,distSq=dx*dx+dy*dy;if(distSq>rangeSq)return;const score=this.targetPriority(enemy)*10000+(enemy.path||0)*100-distSq/Math.max(1,rangeSq);if(score>best){best=score;chosen=enemy;}});return chosen;}
   update(delta,enemies){ this.cool-=delta*STATE.speed; this.targetScan-=delta; const rangeSq=this.range*this.range; if(this.target){const dx=this.x-this.target.x,dy=this.y-this.target.y;if(!this.target.alive||dx*dx+dy*dy>rangeSq)this.target=null;} if(this.targetScan<=0){const previous=this.target;const candidates=this.scene.targetCandidatesFor(this); PERF.maxTargetCandidates=Math.max(PERF.maxTargetCandidates,candidates.length);const preferred=this.chooseTarget(candidates,rangeSq);if(preferred)this.target=preferred;if(previous&&this.target!==previous&&this.targetPriority(this.target)>this.targetPriority(previous))this.scene.floatText(this.x,this.y-45,`TRACK ${this.target.def?.name||this.target.type}`,0xffe58a);this.targetScan=STATE.speed>=3?120:95;} const target=this.target; this.aimAt(target); if(this.cool>0||!target)return; this.cool=this.rate; this.fire(target,enemies); }
   fire(target,enemies){this.scene.launchProjectile(this,target,()=>this.hit(target,enemies));}
@@ -275,7 +291,7 @@ class Tower {
 }
 
 class Enemy {
-  constructor(scene,type){ this.scene=scene; this.type=type; this.base=ENEMIES[type]; this.elite=STATE.wave>=6 && type!=='rex' && Math.random()<.18; this.def={...this.base}; const mapDiff=mapConfig().difficulty||1; const challenge=window.__JO_EXPEDITION?.difficulty?.()||{hp:1,reward:1}; this.def.hp=Math.round(this.def.hp*mapDiff*challenge.hp); this.def.reward=Math.round(this.def.reward*mapDiff*challenge.reward); if(this.elite){this.def={...this.def,hp:Math.round(this.def.hp*ELITE.hp),speed:Math.round(this.def.speed*ELITE.speed),reward:Math.round(this.def.reward*ELITE.reward*(mapConfig().modifier?.eliteReward||1)),damage:Math.ceil(this.def.damage*ELITE.damage),accent:ELITE.color,name:`Elite ${this.def.name}`};} this.alive=true; this.hp=this.def.hp; this.maxHp=this.def.hp; this.maxShield=type==='trike'?Math.round(this.maxHp*.2):0; this.shield=this.maxShield; this.path=0; this.slow=1; this.x=route()[0].x; this.y=route()[0].y; this.lastVisualAt=-999; this.lastHpRenderAt=-999; this.hpDirty=true; this.group=scene.add.group(); this.draw(); }
+  constructor(scene,type){ this.scene=scene; this.type=type; this.base=ENEMIES[type]; this.elite=STATE.wave>=6 && type!=='rex' && Math.random()<.18; this.def={...this.base}; const mapDiff=mapConfig().difficulty||1; const challenge=window.__JO_EXPEDITION?.difficulty?.()||{hp:1,reward:1}; this.def.hp=Math.round(this.def.hp*mapDiff*challenge.hp); this.def.reward=Math.round(this.def.reward*mapDiff*challenge.reward); if(this.elite){this.def={...this.def,hp:Math.round(this.def.hp*ELITE.hp),speed:Math.round(this.def.speed*ELITE.speed),reward:Math.round(this.def.reward*ELITE.reward*(mapConfig().modifier?.eliteReward||1)),damage:Math.ceil(this.def.damage*ELITE.damage),accent:ELITE.color,name:`Elite ${this.def.name}`};} this.alive=true; this.hp=this.def.hp; this.maxHp=this.def.hp; this.maxShield=type==='trike'?Math.round(this.maxHp*.2):0; this.shield=this.maxShield; this.path=0; this.routePoints=Phaser.Utils.Array.GetRandom(activeRoutes()).points; this.slow=1; this.x=this.routePoints[0].x; this.y=this.routePoints[0].y; this.lastVisualAt=-999; this.lastHpRenderAt=-999; this.hpDirty=true; this.group=scene.add.group(); this.draw(); }
   draw(){
     const d=this.def,s=d.size*(this.elite?1.12:1);
     this.drawSize=s;
@@ -341,7 +357,7 @@ class Enemy {
     UI.requestRender();
   }
   breach(){ if(!this.alive)return; this.alive=false; STATE.lives-=this.def.damage; this.scene.cameras.main.shake(180,.005); this.scene.pulse(mapConfig().gate.x,mapConfig().gate.y,0xff5c45,70); window.JOSettingsSound?.play?.('breach'); this.group.destroy(true); UI.log(`${this.def.name} breached the gate.`); if(STATE.lives<=0)this.scene.endGame(false); UI.requestRender(); }
-  update(delta){ const target=route()[this.path+1]; if(!target){this.breach();return;} const move=this.def.speed*this.slow*(mapConfig().modifier?.speed||1)*(delta/1000)*STATE.speed; const dx=target.x-this.x,dy=target.y-this.y,distSq=dx*dx+dy*dy; if(distSq<=move*move){this.x=target.x;this.y=target.y;this.path++;}else{const step=move/Math.sqrt(distSq);this.x+=dx*step;this.y+=dy*step;} this.slow=Math.min(1,this.slow+.004*(mapConfig().modifier?.frostRecovery||1)); this.position(); }
+  update(delta){ const target=this.routePoints[this.path+1]; if(!target){this.breach();return;} const move=this.def.speed*this.slow*(mapConfig().modifier?.speed||1)*(delta/1000)*STATE.speed; const dx=target.x-this.x,dy=target.y-this.y,distSq=dx*dx+dy*dy; if(distSq<=move*move){this.x=target.x;this.y=target.y;this.path++;}else{const step=move/Math.sqrt(distSq);this.x+=dx*step;this.y+=dy*step;} this.slow=Math.min(1,this.slow+.004*(mapConfig().modifier?.frostRecovery||1)); this.position(); }
   position(){
     const s=this.drawSize;
     const animNow=(typeof performance!=='undefined'?performance.now():Date.now());
@@ -372,7 +388,7 @@ class Enemy {
 
 class GameScene extends Phaser.Scene {
   constructor(){ super('main'); this.enemies=[]; this.enemyBuckets=[]; this.towers=[]; this.pads=[]; this.mapLayers=[]; this.combatLabels=[]; this.projectilePool=[]; this.activeEffects=0; }
-  preload(){ Object.entries(DINO_TEXTURES).forEach(([type,path])=>this.load.image(`dino-${type}`,path)); this.load.image('jungle-background','assets/maps/jungle/background-v05.png'); this.load.image('service-road-background','assets/maps/service-road/background-v1.png'); this.load.image('quarry-ravine-background','assets/maps/quarry-ravine/background-v1.png'); this.load.image('research-marsh-background','assets/maps/research-marsh/background-v1.png'); this.load.image('visitor-centre-background','assets/maps/visitor-centre/background-v1.png'); this.load.image('containment-paddocks-background','assets/maps/containment-paddocks/background-v1.png'); this.load.image('cliffside-relay-background','assets/maps/cliffside-relay/background-v1.png'); this.load.image('fossil-dig-site-background','assets/maps/fossil-dig-site/background-v1.png'); this.load.image('radio-tower-background','assets/maps/radio-tower/background-v1.png'); this.load.image('extraction-zone-background','assets/maps/extraction-zone/background-v1.png'); this.load.image('story-opening-dig','assets/story/01-opening-dig-v1.png'); this.load.image('story-base-escape','assets/story/02-base-escape-v1.png'); this.load.image('story-power-relay','assets/story/03-power-relay-v1.png'); this.load.image('story-quarry-cannon','assets/story/04-quarry-cannon-v1.png'); this.load.image('story-cryo-lab','assets/story/05-cryo-lab-v1.png'); this.load.image('story-visitor-archive','assets/story/06-visitor-archive-v1.png'); this.load.image('story-containment-paddocks','assets/story/07-containment-paddocks-v1.png'); this.load.image('story-cliff-relay','assets/story/08-cliff-relay-v1.png'); this.load.image('story-dig-site','assets/story/09-dig-site-v1.png'); this.load.image('story-radio-tower','assets/story/10-radio-tower-v1.png'); this.load.image('story-extraction','assets/story/11-extraction-v1.png'); }
+  preload(){ Object.entries(DINO_TEXTURES).forEach(([type,path])=>this.load.image(`dino-${type}`,path)); this.load.image('jungle-background','assets/maps/jungle/background-v05.png'); this.load.image('service-road-background','assets/maps/service-road/background-v1.png'); this.load.image('quarry-ravine-background','assets/maps/quarry-ravine/background-v1.png'); this.load.image('research-marsh-background','assets/maps/research-marsh/background-v1.png'); this.load.image('visitor-centre-background','assets/maps/visitor-centre/background-v1.png'); this.load.image('containment-paddocks-background','assets/maps/containment-paddocks/background-v1.png'); this.load.image('cliffside-relay-background','assets/maps/cliffside-relay/background-v1.png'); this.load.image('fossil-dig-site-background','assets/maps/fossil-dig-site/background-v1.png'); this.load.image('radio-tower-background','assets/maps/radio-tower/background-v1.png'); this.load.image('extraction-zone-background','assets/maps/extraction-zone/background-v1.png'); this.load.image('story-great-bloom','assets/story/great-bloom-opening-v1.png'); this.load.image('story-great-bloom-twinwater','assets/story/great-bloom-twinwater-v1.png'); this.load.image('story-great-bloom-orchard','assets/story/great-bloom-orchard-v1.png'); this.load.image('story-great-bloom-amber','assets/story/great-bloom-amber-v1.png'); this.load.image('story-great-bloom-cloudstep','assets/story/great-bloom-cloudstep-v1.png'); this.load.image('story-great-bloom-fireflower','assets/story/great-bloom-fireflower-v1.png'); this.load.image('story-great-bloom-skyneedle','assets/story/great-bloom-skyneedle-v1.png'); }
   create(){ sceneRef=this; window.__JO_SCENE=this; this.announcedThreats=new Set(); PROGRESS.runs=(PROGRESS.runs||0)+1; saveProgress(); this.installLongFrameObserver(); this.drawMap(); this.createPads(); this.createInMapHud(); UI.render(); this.highlightPads(); this.playMissionSequence(); window.__JO_READY=true; }
   update(time,delta){ PERF.frames++; PERF.lastFrameMs=Math.round(delta); PERF.avgFrameMs=Math.round(PERF.avgFrameMs?PERF.avgFrameMs*.96+delta*.04:delta); if(delta>=PERFORMANCE_LIMITS.longFrameMs)recordLongFrame(delta); if(STATE.paused||STATE.over)return; this.spawn(delta); this.compactEnemies(); for(let i=0;i<this.enemies.length;i++)this.enemies[i].update(delta); this.rebuildEnemyBuckets(); for(let i=0;i<this.towers.length;i++)this.towers[i].update(delta,this.enemies); PERF.maxEnemies=Math.max(PERF.maxEnemies,this.enemies.length); PERF.maxActiveEffects=Math.max(PERF.maxActiveEffects,this.activeEffects); PERF.maxActiveProjectiles=Math.max(PERF.maxActiveProjectiles,this.projectilePool.filter(item=>item.active).length); if(STATE.activeWaves>0&&STATE.queue.length===0&&this.enemies.length===0)this.allWavesComplete(); }
   compactEnemies(){
@@ -394,6 +410,7 @@ class GameScene extends Phaser.Scene {
     }
   }
   targetCandidatesFor(tower){
+    if(routes().length>1)return this.enemies;
     if(!this.enemyBuckets.length)return this.enemies;
     const candidates=[];
     const maxPad=PERFORMANCE_LIMITS.enemyBucketPadding+1;
@@ -455,26 +472,31 @@ class GameScene extends Phaser.Scene {
       terrain.fillCircle(Phaser.Math.Between(0,1280),Phaser.Math.Between(0,720),Phaser.Math.Between(7,28));
     }
     this.mapLayers.push(terrain);
-    const backgroundKey=cfg.background || (STATE.mapId==='jungle'?'jungle-background':null);
+    const backgroundKey=cfg.background || null;
     const hasMapArt=Boolean(backgroundKey&&this.textures.exists(backgroundKey));
     if(hasMapArt)this.mapLayers.push(this.add.image(640,360,backgroundKey).setDisplaySize(1280,720));
     if(!hasMapArt&&STATE.mapId!=='jungle')this.drawBiomeProps(STATE.mapId);
     const g=this.add.graphics();
     this.mapLayers.push(g);
     const isJungle=STATE.mapId==='jungle';
-    const visualPoints=route();
+    const visualRoutes=routes();
     const pathStyle=hasMapArt?[]:[[92,0x12231b,.7],[78,0x3a3324,1],[58,0x6d5a39,1],[40,0xa28a59,1],[5,0xf1d98b,.24]];
-    pathStyle.forEach(([w,c,a])=>{
-      g.lineStyle(w,c,a);
+    visualRoutes.forEach((visualPoints, routeIndex)=>pathStyle.forEach(([w,c,a])=>{
+      g.lineStyle(w,c,routeIndex===0?a:Math.max(.22,a*.8));
       g.beginPath();
       g.moveTo(visualPoints[0].x,visualPoints[0].y);
       visualPoints.slice(1).forEach(p=>g.lineTo(p.x,p.y));
       g.strokePath();
+    }));
+    visualRoutes.forEach((points,index)=>{
+      const start=points[0];
+      this.mapLayers.push(this.add.circle(start.x,start.y,22,0xffdf78,.15).setStrokeStyle(3,0xffeb99,.9));
+      this.mapLayers.push(this.add.text(start.x,start.y-34,`TRAIL ${String.fromCharCode(65+index)}`,{fontSize:'12px',fontStyle:'bold',color:'#fff1ae'}).setOrigin(.5));
     });
     const gate=cfg.gate;
     const gateColor=STATE.mapId==='jungle'?0x5ab1d8:0x243239;
     const gateAccent=STATE.mapId==='jungle'?0xffe26d:0x7fffd0;
-    if(!isJungle&&!hasMapArt){this.mapLayers.push(this.add.rectangle(gate.x,gate.y,132,154,gateColor).setStrokeStyle(5,gateAccent));this.mapLayers.push(this.add.rectangle(gate.x,gate.y,90,108,0x102937,.44).setStrokeStyle(3,0xffffff,.55));this.mapLayers.push(this.add.rectangle(gate.x-66,gate.y+58,14,34,gateAccent,.9));this.mapLayers.push(this.add.rectangle(gate.x+66,gate.y+58,14,34,gateAccent,.9));this.mapLayers.push(this.add.text(gate.x,gate.y-76,'EVAC\nGATE',{fontSize:'24px',align:'center',fontStyle:'bold'}).setOrigin(.5));}
+    if(!hasMapArt){this.mapLayers.push(this.add.rectangle(gate.x,gate.y,132,154,gateColor).setStrokeStyle(5,gateAccent));this.mapLayers.push(this.add.rectangle(gate.x,gate.y,90,108,0x102937,.44).setStrokeStyle(3,0xffffff,.55));this.mapLayers.push(this.add.rectangle(gate.x-66,gate.y+58,14,34,gateAccent,.9));this.mapLayers.push(this.add.rectangle(gate.x+66,gate.y+58,14,34,gateAccent,.9));this.mapLayers.push(this.add.text(gate.x,gate.y-76,'WAY\nSTONE',{fontSize:'24px',align:'center',fontStyle:'bold'}).setOrigin(.5));}
     this.mapLayers.push(this.add.text(24,24,`${mapName().toUpperCase()} - ${cfg.label.toUpperCase()}`,{fontSize:'24px',fontStyle:'bold',color:'#effff4'}));
     this.mapLayers.push(this.add.rectangle(640,360,1280,720,0x020605,hasMapArt?0:STATE.mapId==='jungle'?0:.1));
   }
@@ -507,7 +529,7 @@ class GameScene extends Phaser.Scene {
     const bg=this.add.rectangle(640,360,1040,420,0x07100d,.96).setStrokeStyle(3,0x83da8b).setDepth(40);
     const inner=this.add.rectangle(640,360,1018,398,0x10251c,.96).setStrokeStyle(1,0xc9ffd0,.16).setDepth(40);
     const rail=this.add.rectangle(136,360,10,398,0x83da8b,.9).setDepth(41);
-    const eyebrow=this.add.text(174,205,options.eyebrow||'OUTPOST FIELD JOURNAL',{fontSize:'14px',fontStyle:'bold',color:'#9ee7a5',letterSpacing:2}).setDepth(42);
+    const eyebrow=this.add.text(174,205,options.eyebrow||'WAYFINDER FIELD JOURNAL',{fontSize:'14px',fontStyle:'bold',color:'#9ee7a5',letterSpacing:2}).setDepth(42);
     const artKey=options.art;
     const textWidth=artKey&&this.textures.exists(artKey)?515:620;
     const t1=this.add.text(174,245,title,{fontSize:'38px',fontStyle:'bold',color:'#f4ffe9',wordWrap:{width:textWidth}}).setDepth(42);
@@ -557,7 +579,7 @@ class GameScene extends Phaser.Scene {
     }else if(this.tutorialStep===1&&action==='wave'){
       this.tutorialStep=2;
       localStorage.setItem(TUTORIAL_KEY,'complete');
-      this.showTutorial('OUTPOST ONLINE','Good hunting, Chief. Tap dinosaurs to inspect armour and watch for coloured hit feedback.');
+      this.showTutorial('WAYSTONE LIT','Trail ready. Tap dinosaurs to inspect their needs and watch for coloured guidance feedback.');
       this.time.delayedCall(3200,()=>{this.tutorialObjects?.forEach(o=>o.destroy());this.tutorialObjects=[];});
     }
   }
@@ -566,7 +588,7 @@ class GameScene extends Phaser.Scene {
   hidePlacementPreview(){ this.placementPreview?.setVisible(false); }
   createPads(){ this.pads.forEach(p=>{p.glow?.destroy();p.core?.destroy();p.destroy();}); this.pads=[]; this.placementPreview?.destroy(); this.placementPreview=this.add.circle(0,0,1,0xffffff,0).setDepth(7).setVisible(false); const compact=STATE.mapId==='jungle'; const radius=compact?22:35; const glowRadius=compact?31:47; const coreRadius=compact?6:10; padPositions().forEach(([x,y])=>{ const pad=this.add.circle(x,y,radius,0x14261c,compact?.66:1).setStrokeStyle(compact?3:5,compact?0x94d98e:0x95c9a5); pad.xp=x; pad.yp=y; pad.tower=null; pad.setInteractive({useHandCursor:true}); pad.on('pointerdown',()=>this.buildTower(pad)); pad.on('pointerover',()=>this.showPlacementPreview(pad)); pad.on('pointerout',()=>this.hidePlacementPreview()); pad.glow=this.add.circle(x,y,glowRadius,0x9cff7d,compact?.025:.04); pad.core=this.add.circle(x,y,coreRadius,0xa7ff8f,compact?.64:.72); this.pads.push(pad); }); }
   highlightPads(){ const compact=STATE.mapId==='jungle'; this.pads.forEach(p=>{ const affordable=STATE.credits>=TOWERS[STATE.type].cost&&!p.tower; p.setStrokeStyle(affordable?(compact?4:6):(compact?3:4),affordable?0xb8ff9d:0x547060); if(p.glow)p.glow.setAlpha(affordable?(compact?.075:.12):(compact?.018:.025)); }); }
-  buildTower(pad){ if(pad.tower||STATE.over)return; const def=TOWERS[STATE.type]; if(STATE.credits<def.cost){UI.log(`Need $${def.cost} for ${def.name}.`);return;} STATE.credits-=def.cost; const tower=new Tower(this,pad,STATE.type); pad.tower=tower; this.towers.push(tower); this.selectTower(tower); this.floatText(pad.xp,pad.yp-46,`${def.name} built`,0xa7ff8f); this.impactBurst(pad.xp,pad.yp,def.color,10); UI.log(`${def.name} built. ${def.perk}.`); UI.render(); this.highlightPads(); this.advanceTutorial('build'); }
+  buildTower(pad){ if(pad.tower||STATE.over)return; const def=TOWERS[STATE.type]; if(!toolUnlocked(STATE.type)){UI.log(`${def.name} is not yet unlocked.`);return;} if(STATE.credits<def.cost){UI.log(`Need $${def.cost} for ${def.name}.`);return;} STATE.credits-=def.cost; const tower=new Tower(this,pad,STATE.type); pad.tower=tower; this.towers.push(tower); this.selectTower(tower); this.floatText(pad.xp,pad.yp-46,`${def.name} built`,0xa7ff8f); this.impactBurst(pad.xp,pad.yp,def.color,10); UI.log(`${def.name} built. ${def.perk}.`); UI.render(); this.highlightPads(); this.advanceTutorial('build'); }
   selectTower(tower){ if(STATE.selected)STATE.selected.select(false); STATE.selected=tower; tower.select(true); UI.render(); }
   upgradeSelected(){ const tower=STATE.selected; if(!tower)return; const cost=tower.upgradeCost(); if(STATE.credits<cost||tower.level>=5)return; STATE.credits-=cost; tower.upgrade(); UI.log(`${tower.def.name} upgraded on ${tower.def.path} path.`); UI.render(); this.highlightPads(); }
   sellSelected(){ const tower=STATE.selected; if(!tower)return; STATE.credits+=tower.sellValue(); tower.pad.tower=null; this.towers=this.towers.filter(t=>t!==tower); tower.destroy(); STATE.selected=null; UI.log('Tower sold.'); UI.render(); this.highlightPads(); }
@@ -576,7 +598,7 @@ class GameScene extends Phaser.Scene {
   announceThreat(enemy){ const key=enemy.type==='rex'?'rex':enemy.elite?'elite':enemy.type; if(this.announcedThreats.has(key))return; this.announcedThreats.add(key); const alerts={raptor:'RAPTORS: RANGERS ON FAST TARGETS',trike:'SHIELDED TRIKES: CANNONS BREAK ARMOUR',dilo:'DILOS: CRYO THEN FOCUS FIRE',rex:'REX ALPHA: HOLD THE EVAC GATE',elite:'ELITE CONTACT: REINFORCE THE LINE'}; if(alerts[key])this.tacticalAlert(alerts[key],enemy.elite?0xffd86d:enemy.def.accent); }
   spawn(delta){ if(STATE.activeWaves<=0)return; STATE.timer-=delta*STATE.speed; if(STATE.timer>0||STATE.queue.length===0)return; const enemy=new Enemy(this,STATE.queue.shift()); this.enemies.push(enemy); this.announceThreat(enemy); if(enemy.elite)this.floatText(enemy.x+75,enemy.y-20,'ELITE',0xffd86d); if(enemy.type==='rex')this.cameras.main.shake(600,.008); STATE.timer=STATE.wave===STATE.maxWaves?430:650; }
   allWavesComplete(){ STATE.active=false; STATE.activeWaves=0; STATE.credits+=45+STATE.wave*8+STATE.elitesDefeated*5; updateProgress(); if(STATE.wave>=STATE.maxWaves){this.endGame(true);return;} UI.log(`Area clear. ${nextUnlockText()} Elite takedowns: ${STATE.elitesDefeated}.`); UI.render(); this.highlightPads(); }
-  endGame(win){ STATE.over=true; STATE.active=false; STATE.activeWaves=0; updateProgress(); const stars=win?'★'.repeat(rating()):''; UI.log(win?`${mapName()} secured ${stars}. ${nextUnlockText()}`:'Outpost overrun. Upgrade more towers and try again.'); this.add.rectangle(640,360,670,210,0x06100d,.9).setStrokeStyle(3,win?0xa7ff8f:0xff7760); this.add.text(640,323,win?'SECTOR SECURED':'CONTAINMENT FAILED',{fontSize:'42px',fontStyle:'bold',color:win?'#d9ffc1':'#ffb3a1'}).setOrigin(.5); this.add.text(640,375,win?`${stars}  Lives ${STATE.lives}/20`:'Try again: dinosaurs now have tougher hides.',{fontSize:'20px',fontStyle:'bold',color:'#eef7f0'}).setOrigin(.5); if(win){ const next=nextMap(); const outro=STORY_SEQUENCES[STATE.mapId]?.outro||{title:next?`Next: ${next.name}`:'To Be Continued',body:STORY_BEATS[STORY_BEATS.length-1]}; this.time.delayedCall(900,()=>this.playSequence([outro],next?()=>{STATE.mapId=next.id; PROGRESS.currentMap=next.id; saveProgress(); window.location.reload();}:undefined)); } UI.render(); this.refreshInMapHud(); }
+  endGame(win){ STATE.over=true; STATE.active=false; STATE.activeWaves=0; updateProgress(); const stars=win?'★'.repeat(rating()):''; UI.log(win?`${mapName()} guided ${stars}. ${nextUnlockText()}`:'The herd lost the trail. Reinforce your Wayfinder tools and try again.'); this.add.rectangle(640,360,670,210,0x06100d,.9).setStrokeStyle(3,win?0xa7ff8f:0xff7760); this.add.text(640,323,win?'TRAIL GUIDED':'TRAIL LOST',{fontSize:'42px',fontStyle:'bold',color:win?'#d9ffc1':'#ffb3a1'}).setOrigin(.5); this.add.text(640,375,win?`${stars}  Herds safely guided`:'Try again: this herd needs more time at the turning points.',{fontSize:'20px',fontStyle:'bold',color:'#eef7f0'}).setOrigin(.5); if(win){ const next=nextMap(); const outro=STORY_SEQUENCES[STATE.mapId]?.outro||{title:next?`Next: ${next.name}`:'To Be Continued',body:STORY_BEATS[STORY_BEATS.length-1]}; this.time.delayedCall(900,()=>this.playSequence([outro],next?()=>{STATE.mapId=next.id; PROGRESS.currentMap=next.id; saveProgress(); window.location.reload();}:undefined)); } UI.render(); this.refreshInMapHud(); }
   effectDensity(){const speedScale=STATE.speed>=3?.45:STATE.speed>=2?.65:1; const crowdScale=this.enemies.length>44?.42:this.enemies.length>30?.62:1; return Math.min(speedScale,crowdScale);}
   reserveEffects(requested){const scaled=Math.max(1,Math.ceil(requested*this.effectDensity()));const available=Math.max(0,PERFORMANCE_LIMITS.effects-this.activeEffects);const granted=Math.min(scaled,available);PERF.skippedEffects+=requested-granted;this.activeEffects+=granted;return granted;}
   releaseEffect(item){item?.destroy();this.activeEffects=Math.max(0,this.activeEffects-1);}

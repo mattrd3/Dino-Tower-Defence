@@ -1,7 +1,7 @@
 {
-  "name": "Jurassic Outpost",
-  "short_name": "Outpost",
-  "description": "A family-friendly dinosaur tower-defence adventure.",
+  "name": "Wayfinder Wilds",
+  "short_name": "Wayfinder",
+  "description": "Guide dinosaur herds safely through the Great Bloom.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "landscape",

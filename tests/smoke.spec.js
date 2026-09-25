@@ -45,11 +45,11 @@ test('production engine and dinosaur art are bundled locally', async ({ page }) 
   expect(externalRequests).toEqual([]);
 });
 
-test('first deployment primer includes all tower roles', async ({ page }) => {
+test('first journey primer includes all Wayfinder tools', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#titleOverlay')).toContainText('Ranger');
-  await expect(page.locator('#titleOverlay')).toContainText('Cannon');
-  await expect(page.locator('#titleOverlay')).toContainText('Cryo');
+  await expect(page.locator('#titleOverlay')).toContainText('Trailcaller');
+  await expect(page.locator('#titleOverlay')).toContainText('Stonepulse');
+  await expect(page.locator('#titleOverlay')).toContainText('Mist Lantern');
 });
 
 test('saved progress migrates to per-map records', async ({ page }) => {
@@ -355,7 +355,7 @@ test('tower art stays compact on the battlefield', async ({ page }) => {
   expect(result[2].selected).toBe(true);
 });
 
-test('jungle perimeter route follows the painted road and keeps tactical pads nearby', async ({ page }) => {
+test('meadow beacon route keeps tactical pads near the Waystone trail', async ({ page }) => {
   await page.goto('/');
   await waitForReady(page);
 
@@ -383,7 +383,7 @@ test('jungle perimeter route follows the painted road and keeps tactical pads ne
     };
   });
 
-  expect(result.bg).toBe(0x58a95b);
+  expect(result.bg).toBe(0x4f9e6b);
   expect(result.terrain).toContain(0x72c96c);
   expect(result.pathPoints).toBeGreaterThanOrEqual(12);
   expect(result.path.at(-1)).toEqual(result.gate);
@@ -393,23 +393,23 @@ test('jungle perimeter route follows the painted road and keeps tactical pads ne
   expect(result.gate).toEqual({ x: 1154, y: 454 });
 });
 
-test('campaign sectors use distinct map art, routes, and tactical landmarks', async ({ page }) => {
+test('Great Bloom sectors have distinct routes, tactical landmarks, and multi-entrance challenges', async ({ page }) => {
   await page.goto('/');
   await waitForReady(page);
 
   const result = await page.evaluate(() => {
-    const ids = ['jungle', 'canyon', 'marsh', 'volcano', 'ruins', 'river', 'crater', 'night', 'citadel', 'core'];
+    const ids = ['jungle', 'canyon', 'marsh', 'volcano', 'river', 'night', 'citadel'];
     return ids.map(id => {
       const cfg = window.__JO_DEBUG.MAP_CONFIG[id];
-      const key = cfg.background || 'jungle-background';
-      return { id, key, loaded: window.__JO_SCENE.textures.exists(key), route: cfg.path.length, pads: cfg.pads.length, label: cfg.label, gate: cfg.gate, routeEnd: cfg.path.at(-1) };
+      const routes = cfg.routes || [{ points: cfg.path }];
+      return { id, routeCount: routes.length, routeEndsAtGate: routes.every(route => { const end = route.points.at(-1); return end.x === cfg.gate.x && end.y === cfg.gate.y; }), pads: cfg.pads.length, label: cfg.label };
     });
   });
 
-  expect(result).toHaveLength(10);
-  expect(result.every(map => map.loaded && map.route >= 10 && map.pads >= 6 && map.routeEnd.x === map.gate.x && map.routeEnd.y === map.gate.y)).toBe(true);
-  expect(new Set(result.map(map => map.key)).size).toBe(10);
-  expect(new Set(result.map(map => map.label)).size).toBe(10);
+  expect(result).toHaveLength(7);
+  expect(result.every(map => map.routeEndsAtGate && map.pads >= 6)).toBe(true);
+  expect(result.filter(map => map.routeCount > 1).length).toBeGreaterThanOrEqual(5);
+  expect(new Set(result.map(map => map.label)).size).toBe(7);
 });
 
 test('campaign modifiers and tower upgrade identities remain distinct', async ({ page }) => {
@@ -437,7 +437,7 @@ test('campaign modifiers and tower upgrade identities remain distinct', async ({
   expect(result.towers[2].after.slow).toBeLessThan(result.towers[2].before.slow);
   expect(result.modifiers.jungle.speed).toBeLessThan(1);
   expect(result.modifiers.canyon.cannonSplash).toBeGreaterThan(1);
-  expect(result.modifiers.volcano.frostRecovery).toBeLessThan(1);
+  expect(result.modifiers.volcano.cannonSplash).toBeGreaterThan(1);
 });
 
 test('next-wave intel identifies enemy behaviours', async ({ page }) => {
@@ -607,7 +607,7 @@ test('every campaign sector has illustrated pre- and post-deployment story cards
     objective: story.objective
   })));
 
-  expect(result).toHaveLength(10);
+  expect(result).toHaveLength(7);
   expect(result.every(story => story.introLoaded && story.outroLoaded && story.objective.length > 30)).toBe(true);
 });
 
