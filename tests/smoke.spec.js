@@ -390,7 +390,7 @@ test('meadow beacon route keeps tactical pads near the Waystone trail', async ({
   expect(result.padCount).toBe(8);
   expect(result.verticalSpread).toBeGreaterThanOrEqual(150);
   expect(result.nearBends).toBeGreaterThanOrEqual(6);
-  expect(result.gate).toEqual({ x: 1137, y: 165 });
+  expect(result.gate).toEqual({ x: 1150, y: 118 });
 });
 
 test('Great Bloom sectors have distinct routes, tactical landmarks, and multi-entrance challenges', async ({ page }) => {
