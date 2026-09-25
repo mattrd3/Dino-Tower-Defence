@@ -554,7 +554,7 @@ class GameScene extends Phaser.Scene {
   playMissionSequence(){
     if(PROGRESS.storyVersionByMap?.[STATE.mapId]===STORY_ART_VERSION){this.startTutorial();return;}
     const story=STORY_SEQUENCES[STATE.mapId];
-    const cards=story?[story.intro,{eyebrow:'MISSION OBJECTIVE',title:mapName(),body:story.objective}]:[{title:'Campaign Brief',body:storyForMap(STATE.mapId)}];
+    const cards=story?[story.intro,{eyebrow:'MISSION OBJECTIVE',title:mapName(),body:story.objective,art:STORY_ART_BY_MAP[STATE.mapId]}]:[{title:'Campaign Brief',body:storyForMap(STATE.mapId),art:STORY_ART_BY_MAP[STATE.mapId]}];
     this.playSequence(cards,()=>{PROGRESS.storySeen[STATE.mapId]=true;PROGRESS.storyVersionByMap[STATE.mapId]=STORY_ART_VERSION;saveProgress();this.startTutorial();});
   }
   startTutorial(){
