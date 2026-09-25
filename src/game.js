@@ -563,8 +563,9 @@ class GameScene extends Phaser.Scene {
     if(PROGRESS.storyVersionByMap?.[STATE.mapId]===STORY_ART_VERSION){this.startTutorial();return;}
     const story=STORY_SEQUENCES[STATE.mapId];
     const cards=story?[story.intro,{eyebrow:'MISSION OBJECTIVE',title:mapName(),body:story.objective,art:STORY_ART_BY_MAP[STATE.mapId]}]:[{title:'Campaign Brief',body:storyForMap(STATE.mapId),art:STORY_ART_BY_MAP[STATE.mapId]}];
-    this.playSequence(cards,()=>{PROGRESS.storySeen[STATE.mapId]=true;PROGRESS.storyVersionByMap[STATE.mapId]=STORY_ART_VERSION;saveProgress();this.startTutorial();});
+    this.playSequence(cards,()=>{PROGRESS.storySeen[STATE.mapId]=true;PROGRESS.storyVersionByMap[STATE.mapId]=STORY_ART_VERSION;saveProgress();this.announceToolArrival();this.startTutorial();});
   }
+  announceToolArrival(){ const entry=Object.entries(TOWERS).find(([,tower])=>tower.unlockMap===STATE.mapId); if(!entry)return; const [,tower]=entry; this.time.delayedCall(260,()=>this.tacticalAlert(`${tower.name.toUpperCase()} READY · ${tower.perk.toUpperCase()}`,tower.color)); }
   startTutorial(){
     if(STATE.mapId!=='jungle'||localStorage.getItem(TUTORIAL_KEY))return;
     this.tutorialStep=0;
