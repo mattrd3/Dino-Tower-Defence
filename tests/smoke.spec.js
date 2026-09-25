@@ -71,7 +71,7 @@ test('saved progress migrates to per-map records', async ({ page }) => {
     window.__JO_DEBUG.STATE.elitesDefeated = 4;
     window.__JO_DEBUG.STATE.activeWaves = 0;
     window.__JO_SCENE.allWavesComplete();
-    return JSON.parse(localStorage.getItem('jurassic-outpost-progress-v1'));
+    return JSON.parse(localStorage.getItem('wayfinder-wilds-progress-v1'));
   });
 
   expect(progress.schemaVersion).toBe(4);
@@ -706,7 +706,7 @@ test('campaign rewards and after-action guidance are available', async ({ page }
     scene.allWavesComplete();
     window.__JO_CAMPAIGN.showRunSummary('OUTPOST OVERRUN', 'Reached Wave 4/10', 'Build Cannons for grouped targets.', false);
     return {
-      reward: JSON.parse(localStorage.getItem('jurassic-outpost-progress-v1')).rewards.jungle,
+      reward: JSON.parse(localStorage.getItem('wayfinder-wilds-progress-v1')).rewards.jungle,
       summaryVisible: !document.querySelector('#runSummaryPanel').classList.contains('hidden'),
       advice: document.querySelector('#runSummaryAdvice').textContent
     };
@@ -732,7 +732,7 @@ test('campaign completion records and displays sector mastery medals', async ({ 
     state.runStats = { towersBuilt: 4, upgrades: 3, kills: 0, leaks: 0, score: 0 };
     scene.allWavesComplete();
     return {
-      medals: JSON.parse(localStorage.getItem('jurassic-outpost-progress-v1')).medals.jungle,
+      medals: JSON.parse(localStorage.getItem('wayfinder-wilds-progress-v1')).medals.jungle,
       panel: document.querySelector('#completionMedals').textContent
     };
   });

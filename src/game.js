@@ -105,7 +105,8 @@ const STORY_SEQUENCES = {
 const STORY_ART_BY_MAP = {jungle:STORY_ART.bloom,canyon:STORY_ART.twinwater,marsh:STORY_ART.orchard,volcano:STORY_ART.amber,river:STORY_ART.cloudstep,night:STORY_ART.fireflower,citadel:STORY_ART.skyneedle};
 Object.entries(STORY_SEQUENCES).forEach(([id,story]) => { story.intro.art ||= STORY_ART_BY_MAP[id]; story.outro.art ||= STORY_ART_BY_MAP[id]; });
 const SPEEDS = [0.5,1,2,3];
-const SAVE_KEY = 'jurassic-outpost-progress-v1';
+const SAVE_KEY = 'wayfinder-wilds-progress-v1';
+const LEGACY_SAVE_KEY = 'jurassic-outpost-progress-v1';
 const TUTORIAL_KEY = 'jurassic-outpost-tutorial-v1';
 const ENEMY_HP_MULTIPLIER = 1.25;
 const DINO_TEXTURES = {
@@ -183,7 +184,7 @@ function normaliseProgress(progress){
   next.currentMap=MAP_CONFIG[next.currentMap]?next.currentMap:'jungle';
   return next;
 }
-function loadProgress(){ try{return normaliseProgress(JSON.parse(localStorage.getItem(SAVE_KEY)));}catch{return defaultProgress();} }
+function loadProgress(){ try{return normaliseProgress(JSON.parse(localStorage.getItem(SAVE_KEY)||localStorage.getItem(LEGACY_SAVE_KEY)));}catch{return defaultProgress();} }
 function saveProgress(){ PROGRESS.schemaVersion=4; PROGRESS.lastPlayedAt=new Date().toISOString(); localStorage.setItem(SAVE_KEY,JSON.stringify(PROGRESS)); }
 function recordMapBest(){ if(!PROGRESS.bestByMap)PROGRESS.bestByMap={}; const rec=PROGRESS.bestByMap[STATE.mapId]||{bestWave:0,stars:0,eliteKills:0,bestScore:0,plays:0}; rec.bestWave=Math.max(rec.bestWave||0,STATE.wave); rec.stars=Math.max(rec.stars||0,PROGRESS.stars?.[STATE.mapId]||0); rec.eliteKills=Math.max(rec.eliteKills||0,STATE.elitesDefeated); rec.bestScore=Math.max(rec.bestScore||0,STATE.runStats?.score||0); rec.lastPlayedAt=new Date().toISOString(); PROGRESS.bestByMap[STATE.mapId]=rec; }
 function rating(){ if(STATE.lives>=18)return 3; if(STATE.lives>=12)return 2; return 1; }
