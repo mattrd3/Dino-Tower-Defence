@@ -67,14 +67,14 @@ const STORY_ART = {
 const STORY_ART_VERSION = 5;
 const STORY_SEQUENCES = {
   jungle:{
-    intro:{eyebrow:'WAYFINDER LOG 01 · GREAT BLOOM',title:'The first trail',body:'The Great Bloom is early. Its bright pollen has muddled the herd’s old instinct for safe routes. You are the nearest Wayfinder: relight the Meadow Beacon and lead them home.',art:STORY_ART.bloom},
+    intro:{eyebrow:'WAYFINDER LOG 01 · GREAT BLOOM',title:'The first trail',body:'The Great Bloom is early. Its bright pollen has muddled the herd’s old instinct for safe routes. Tala, the region’s senior Wayfinder, has sent you to relight the Meadow Beacon and lead them home.',art:STORY_ART.bloom},
     objective:'Guide the first confused herd past the Meadow Beacon without letting it cross into the village trail.',
     outro:{eyebrow:'WAYSTONE LIT · NEXT JOURNEY',title:'The river is calling',body:'Tala’s map marks a second beacon at Twinwater. Two herds are heading for the same narrow crossing.'}
   },
   canyon:{
     intro:{eyebrow:'WAYFINDER LOG 02 · TWINWATER',title:'Two trails, one bridge',body:'The east and west herds have both reached Twinwater. Keep them flowing across the safe bridge before they churn the riverbanks into a dead end.'},
     objective:'Cover two entrances and guide both herds through the shared river crossing.',
-    outro:{eyebrow:'CROSSING SAFE · NEXT JOURNEY',title:'An orchard out of season',body:'Moss finds pollen drifting uphill toward Sunken Orchard. That should be impossible.'}
+    outro:{eyebrow:'CROSSING SAFE · NEXT JOURNEY',title:'An orchard out of season',body:'Moss, the orchard keeper, finds pollen drifting uphill toward Sunken Orchard. That should be impossible.'}
   },
   marsh:{
     intro:{eyebrow:'WAYFINDER LOG 03 · SUNKEN ORCHARD',title:'Follow the fruit',body:'The orchard’s heavy bloom has lured two small herds away from their route. Reawaken its song posts before they trample the young trees.'},
