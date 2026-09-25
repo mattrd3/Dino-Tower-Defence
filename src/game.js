@@ -64,7 +64,7 @@ const STORY_BEATS = [
 const STORY_ART = {
   bloom:'story-great-bloom', twinwater:'story-great-bloom-twinwater', orchard:'story-great-bloom-orchard', amber:'story-great-bloom-amber', cloudstep:'story-great-bloom-cloudstep', fireflower:'story-great-bloom-fireflower', skyneedle:'story-great-bloom-skyneedle'
 };
-const STORY_ART_VERSION = 2;
+const STORY_ART_VERSION = 3;
 const STORY_SEQUENCES = {
   jungle:{
     intro:{eyebrow:'WAYFINDER LOG 01 · GREAT BLOOM',title:'The first trail',body:'The Great Bloom is early. Its bright pollen has muddled the herd’s old instinct for safe routes. You are the nearest Wayfinder: relight the Meadow Beacon and lead them home.',art:STORY_ART.bloom},
@@ -526,26 +526,26 @@ class GameScene extends Phaser.Scene {
   createInMapHud(){ this.hudCredits=this.add.text(1248,18,'CREDITS 0',{fontSize:'23px',fontStyle:'bold',color:'#f4ffe6',backgroundColor:'#00190fb0',padding:{x:10,y:6}}).setOrigin(1,0).setDepth(20); this.hudLives=this.add.text(1248,62,'LIVES 0',{fontSize:'23px',fontStyle:'bold',color:'#ffe1d7',backgroundColor:'#241007c4',padding:{x:10,y:6}}).setOrigin(1,0).setDepth(20); this.hudWave=this.add.text(1248,674,'WAVE 0/10',{fontSize:'21px',fontStyle:'bold',color:'#dbf8ff',backgroundColor:'#08182cb8',padding:{x:10,y:6}}).setOrigin(1,1).setDepth(20); }
   refreshInMapHud(){ if(!this.hudCredits)return; this.hudCredits.setText(`CREDITS ${STATE.credits}`); this.hudLives.setText(`LIVES ${STATE.lives}`); this.hudWave.setText(`WAVE ${STATE.wave}/${STATE.maxWaves}`); }
   playStoryCard(title,body,onClose,options={}){
-    const bg=this.add.rectangle(640,360,1040,420,0x07100d,.96).setStrokeStyle(3,0x83da8b).setDepth(40);
-    const inner=this.add.rectangle(640,360,1018,398,0x10251c,.96).setStrokeStyle(1,0xc9ffd0,.16).setDepth(40);
-    const rail=this.add.rectangle(136,360,10,398,0x83da8b,.9).setDepth(41);
-    const eyebrow=this.add.text(174,205,options.eyebrow||'WAYFINDER FIELD JOURNAL',{fontSize:'14px',fontStyle:'bold',color:'#9ee7a5',letterSpacing:2}).setDepth(42);
     const artKey=options.art;
-    const textWidth=artKey&&this.textures.exists(artKey)?515:620;
-    const t1=this.add.text(174,245,title,{fontSize:'38px',fontStyle:'bold',color:'#f4ffe9',wordWrap:{width:textWidth}}).setDepth(42);
-    const t2=this.add.text(174,310,body,{fontSize:'22px',color:'#dceadf',lineSpacing:8,wordWrap:{width:textWidth}}).setDepth(42);
-    const t3=this.add.text(174,492,'TAP TO CONTINUE  ›',{fontSize:'17px',fontStyle:'bold',color:'#ffe58a'}).setDepth(42);
-    const t4=this.add.text(174,526,'ESC skips the briefing · Replay from Settings',{fontSize:'13px',color:'#92aa9a'}).setDepth(42);
-    const objects=[bg,inner,rail,eyebrow,t1,t2,t3,t4];
+    const hasArt=artKey&&this.textures.exists(artKey);
+    const bg=this.add.rectangle(640,360,1120,560,0x06100d,.98).setStrokeStyle(3,0xe8d18a,.92).setDepth(40);
+    const inner=this.add.rectangle(640,360,1096,536,0x10251c,.96).setStrokeStyle(1,0xffffff,.2).setDepth(40);
+    const objects=[bg,inner];
     if(artKey&&this.textures.exists(artKey)){
-      const frame=this.add.rectangle(905,350,410,262,0x06100d,.92).setStrokeStyle(2,0x83da8b,.72).setDepth(41);
-      const art=this.add.image(905,350,artKey).setDisplaySize(396,223).setDepth(42);
-      objects.push(frame,art);
-    }else if(this.textures.exists('dino-raptor')){
-      const portrait=this.add.image(1010,360,'dino-raptor').setDisplaySize(330,248).setAlpha(.86).setDepth(41);
-      const halo=this.add.circle(1010,360,154,0x5dcc75,.07).setStrokeStyle(2,0xaaffb4,.18).setDepth(40);
-      objects.push(halo,portrait);
+      const maskShape=this.add.graphics().fillStyle(0xffffff).fillRect(102,92,1076,536).setDepth(40);
+      const art=this.add.image(640,360,artKey).setDisplaySize(1076,606).setDepth(41);
+      art.setMask(maskShape.createGeometryMask());
+      const tint=this.add.rectangle(640,360,1076,536,0x07110d,.17).setDepth(42);
+      objects.push(maskShape,art,tint);
     }
+    const textPanel=this.add.rectangle(360,360,505,536,0x07130ef0,hasArt?.88:.96).setDepth(43);
+    const panelEdge=this.add.rectangle(112,360,8,536,0xffdc79,.95).setDepth(44);
+    const eyebrow=this.add.text(144,150,options.eyebrow||'WAYFINDER FIELD JOURNAL',{fontSize:'14px',fontStyle:'bold',color:'#ffe6a1',letterSpacing:2}).setDepth(45);
+    const t1=this.add.text(144,190,title,{fontSize:'42px',fontStyle:'bold',color:'#f7fff0',wordWrap:{width:430}}).setDepth(45);
+    const t2=this.add.text(144,275,body,{fontSize:'21px',color:'#e2eee2',lineSpacing:8,wordWrap:{width:420}}).setDepth(45);
+    const t3=this.add.text(144,526,'TAP TO CONTINUE  ›',{fontSize:'17px',fontStyle:'bold',color:'#ffe58a'}).setDepth(45);
+    const t4=this.add.text(144,560,'ESC skips the briefing · Replay from Settings',{fontSize:'13px',color:'#b6c9ba'}).setDepth(45);
+    objects.push(textPanel,panelEdge,eyebrow,t1,t2,t3,t4);
     const close=()=>{objects.forEach(x=>x.destroy());this.input.keyboard?.off('keydown-ESC',close);onClose?.();};
     this.input.keyboard?.once('keydown-ESC',close);
     objects.forEach(o=>o.setInteractive({useHandCursor:true}).on('pointerdown',close));
