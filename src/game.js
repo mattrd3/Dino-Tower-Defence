@@ -34,23 +34,23 @@ Object.assign(MAP_CONFIG,{
     {points:[{x:30,y:125},{x:192,y:182},{x:320,y:274},{x:425,y:420},{x:606,y:482},{x:790,y:402},{x:960,y:257},{x:1200,y:86}]}
   ],pads:[[130,390],[293,356],[459,334],[620,406],[765,331],[958,353],[1090,205]],modifier:{name:'Fallen fruit',detail:'Rangers gain +12 range across the open orchard.',rangerRange:12}},
   volcano:{...MAP_CONFIG.volcano,background:'amber-quarry-background',bg:0xc4764e,label:'Echo works',routes:[
-    {points:[{x:35,y:110},{x:230,y:170},{x:430,y:248},{x:590,y:350},{x:795,y:327},{x:1010,y:446},{x:1212,y:610}]},
-    {points:[{x:70,y:668},{x:246,y:583},{x:421,y:510},{x:590,y:350},{x:795,y:327},{x:1010,y:446},{x:1212,y:610}],minWave:5}
-  ],pads:[[158,255],[331,326],[506,301],[612,443],[786,245],[933,365],[1095,511]],modifier:{name:'Resonant stone',detail:'Cannon blasts gain 20% radius around the amber seam.',cannonSplash:1.2},routeEvents:{5:'A rumble opens the lower trail — a second herd is joining the migration.'}},
+    {points:[{x:35,y:104},{x:210,y:160},{x:390,y:266},{x:570,y:407},{x:730,y:436},{x:902,y:510},{x:1052,y:587},{x:1212,y:610}]},
+    {points:[{x:38,y:650},{x:220,y:590},{x:401,y:522},{x:570,y:407},{x:730,y:436},{x:902,y:510},{x:1052,y:587},{x:1212,y:610}],minWave:5}
+  ],pads:[[174,240],[340,300],[524,304],[670,530],[842,370],[995,478],[1113,532]],modifier:{name:'Resonant stone',detail:'Cannon blasts gain 20% radius around the amber seam.',cannonSplash:1.2},routeEvents:{5:'A rumble opens the lower trail — a second herd is joining the migration.'}},
   river:{...MAP_CONFIG.river,background:'cloudstep-terraces-background',bg:0x7c84b8,label:'Three terraces',routes:[
-    {points:[{x:28,y:667},{x:225,y:590},{x:408,y:485},{x:570,y:388},{x:752,y:305},{x:960,y:189},{x:1186,y:78}]},
-    {points:[{x:31,y:360},{x:210,y:393},{x:408,y:485},{x:570,y:388},{x:752,y:305},{x:960,y:189},{x:1186,y:78}],minWave:4},
-    {points:[{x:42,y:88},{x:232,y:163},{x:402,y:275},{x:570,y:388},{x:752,y:305},{x:960,y:189},{x:1186,y:78}],minWave:7}
-  ],pads:[[186,485],[375,372],[515,464],[649,293],[805,365],[951,256],[1081,144]],modifier:{name:'Terrace call',detail:'Every new terrace adds a migration entrance—keep the central rise covered.',eliteReward:1.2},routeEvents:{4:'The middle terrace lights up — watch the new entrance.',7:'The high terrace blooms — all three herds are now moving.'}},
+    {points:[{x:28,y:680},{x:220,y:638},{x:408,y:584},{x:565,y:500},{x:704,y:424},{x:845,y:404},{x:1002,y:317},{x:1186,y:78}]},
+    {points:[{x:31,y:386},{x:222,y:405},{x:420,y:432},{x:600,y:447},{x:704,y:424},{x:845,y:404},{x:1002,y:317},{x:1186,y:78}],minWave:4},
+    {points:[{x:42,y:84},{x:235,y:121},{x:414,y:207},{x:560,y:350},{x:704,y:424},{x:845,y:404},{x:1002,y:317},{x:1186,y:78}],minWave:7}
+  ],pads:[[202,547],[383,494],[536,362],[645,306],[791,305],[930,232],[1081,198]],modifier:{name:'Terrace call',detail:'Every new terrace adds a migration entrance—keep the central rise covered.',eliteReward:1.2},routeEvents:{4:'The middle terrace lights up — watch the new entrance.',7:'The high terrace blooms — all three herds are now moving.'}},
   night:{...MAP_CONFIG.night,background:'fireflower-basin-background',bg:0x975a67,label:'Bloom basin',routes:[
     {points:[{x:22,y:664},{x:180,y:574},{x:338,y:438},{x:516,y:300},{x:701,y:264},{x:898,y:313},{x:1040,y:198},{x:1192,y:89}]},
     {points:[{x:34,y:104},{x:184,y:177},{x:346,y:246},{x:516,y:300},{x:701,y:264},{x:898,y:313},{x:1040,y:198},{x:1192,y:89}],minWave:5}
   ],pads:[[160,345],[301,379],[462,206],[616,340],[757,231],[915,248],[1083,184]],modifier:{name:'Fireflower glow',detail:'Rangers fire 10% faster in the luminous basin.',rangerRate:.9},routeEvents:{5:'A flowerbed bursts into light — the upper trail is now active.'}},
   citadel:{...MAP_CONFIG.citadel,background:'skyneedle-background',bg:0x3c6982,label:'The last waystone',routes:[
-    {points:[{x:24,y:654},{x:221,y:575},{x:423,y:500},{x:630,y:460},{x:828,y:348},{x:1035,y:240},{x:1195,y:83}]},
-    {points:[{x:24,y:342},{x:214,y:366},{x:423,y:500},{x:630,y:460},{x:828,y:348},{x:1035,y:240},{x:1195,y:83}],minWave:4},
-    {points:[{x:32,y:82},{x:201,y:143},{x:400,y:269},{x:630,y:460},{x:828,y:348},{x:1035,y:240},{x:1195,y:83}],minWave:7}
-  ],pads:[[190,467],[367,407],[523,507],[694,384],[862,410],[990,281],[1096,159]],modifier:{name:'Skyneedle chorus',detail:'Three migration paths converge at the final Waystone.',cryoRange:10},routeEvents:{4:'The north beacon answers — another herd joins the call.',7:'The final beacon wakes. Hold every approach.'}}
+    {points:[{x:24,y:670},{x:215,y:635},{x:415,y:560},{x:590,y:505},{x:770,y:453},{x:930,y:358},{x:1074,y:261},{x:1195,y:83}]},
+    {points:[{x:24,y:414},{x:225,y:419},{x:433,y:431},{x:610,y:441},{x:770,y:453},{x:930,y:358},{x:1074,y:261},{x:1195,y:83}],minWave:4},
+    {points:[{x:32,y:65},{x:214,y:109},{x:418,y:204},{x:602,y:334},{x:770,y:453},{x:930,y:358},{x:1074,y:261},{x:1195,y:83}],minWave:7}
+  ],pads:[[185,515],[372,369],[522,304],[687,306],[855,290],[994,226],[1095,185]],modifier:{name:'Skyneedle chorus',detail:'Three migration paths converge at the final Waystone.',cryoRange:10},routeEvents:{4:'The north beacon answers — another herd joins the call.',7:'The final beacon wakes. Hold every approach.'}}
 });
 const STORY_BEATS = [
   'The Great Bloom has begun early. Its glowing pollen is confusing every migration trail.',
