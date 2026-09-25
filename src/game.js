@@ -526,11 +526,11 @@ class GameScene extends Phaser.Scene {
   }
   createInMapHud(){
     const fieldHud={fontFamily:'Trebuchet MS, Arial Rounded MT Bold, sans-serif',fontStyle:'bold',color:'#643d2a',backgroundColor:'#fff3d8e8',padding:{x:10,y:6},stroke:'#fff9e9',strokeThickness:1};
-    this.hudCredits=this.add.text(1248,18,'CREDITS 0',{...fieldHud,fontSize:'22px'}).setOrigin(1,0).setDepth(20);
+    this.hudCredits=this.add.text(1248,18,'TRAILMARKS 0',{...fieldHud,fontSize:'20px'}).setOrigin(1,0).setDepth(20);
     this.hudLives=this.add.text(1248,62,'LIVES 0',{...fieldHud,fontSize:'22px',color:'#8a4b37'}).setOrigin(1,0).setDepth(20);
     this.hudWave=this.add.text(1248,674,'WAVE 0/10',{...fieldHud,fontSize:'20px',color:'#5d6330',backgroundColor:'#fff0b6e8'}).setOrigin(1,1).setDepth(20);
   }
-  refreshInMapHud(){ if(!this.hudCredits)return; this.hudCredits.setText(`CREDITS ${STATE.credits}`); this.hudLives.setText(`LIVES ${STATE.lives}`); this.hudWave.setText(`WAVE ${STATE.wave}/${STATE.maxWaves}`); }
+  refreshInMapHud(){ if(!this.hudCredits)return; this.hudCredits.setText(`TRAILMARKS ${STATE.credits}`); this.hudLives.setText(`LIVES ${STATE.lives}`); this.hudWave.setText(`WAVE ${STATE.wave}/${STATE.maxWaves}`); }
   playStoryCard(title,body,onClose,options={}){
     const artKey=options.art;
     const hasArt=artKey&&this.textures.exists(artKey);
