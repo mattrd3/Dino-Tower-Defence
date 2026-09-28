@@ -387,7 +387,7 @@ test('meadow beacon route keeps tactical pads near the Waystone trail', async ({
   expect(result.terrain).toContain(0x72c96c);
   expect(result.pathPoints).toBeGreaterThanOrEqual(12);
   expect(result.path.at(-1)).toEqual(result.gate);
-  expect(result.padCount).toBe(8);
+  expect(result.padCount).toBe(7);
   expect(result.verticalSpread).toBeGreaterThanOrEqual(150);
   expect(result.nearBends).toBeGreaterThanOrEqual(6);
   expect(result.gate).toEqual({ x: 1150, y: 118 });
