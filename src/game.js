@@ -53,7 +53,7 @@ Object.assign(MAP_CONFIG,{
     {points:[{x:10,y:602},{x:190,y:533},{x:381,y:465},{x:533,y:404},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}]},
     {points:[{x:10,y:312},{x:180,y:312},{x:381,y:320},{x:533,y:343},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}],minWave:4},
     {points:[{x:10,y:38},{x:152,y:53},{x:305,y:137},{x:457,y:229},{x:571,y:305},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}],minWave:7}
-  ],path:[{x:10,y:602},{x:190,y:533},{x:381,y:465},{x:533,y:404},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}],pads:[[185,515],[372,369],[522,304],[687,306],[855,290],[994,226],[1095,185]],modifier:{name:'Skyneedle chorus',detail:'Three migration paths converge at the final Waystone.',cryoRange:10},routeEvents:{4:'The north beacon answers — another herd joins the call.',7:'The final beacon wakes. Hold every approach.'}}
+  ],path:[{x:10,y:602},{x:190,y:533},{x:381,y:465},{x:533,y:404},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}],pads:[[305,76],[152,137],[396,156],[549,229],[648,278],[823,286],[990,213]],modifier:{name:'Skyneedle chorus',detail:'Three migration paths converge at the final Waystone.',cryoRange:10},routeEvents:{4:'The north beacon answers — another herd joins the call.',7:'The final beacon wakes. Hold every approach.'}}
 });
 const STORY_BEATS = [
   'The Great Bloom has begun early. Its glowing pollen is confusing every migration trail.',
