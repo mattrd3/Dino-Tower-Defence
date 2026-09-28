@@ -49,11 +49,11 @@ Object.assign(MAP_CONFIG,{
     {points:[{x:10,y:526},{x:190,y:419},{x:343,y:335},{x:457,y:267},{x:495,y:278},{x:648,y:282},{x:800,y:305},{x:952,y:267},{x:1051,y:198},{x:1166,y:91}]},
     {points:[{x:10,y:53},{x:114,y:99},{x:229,y:183},{x:343,y:244},{x:457,y:267},{x:495,y:278},{x:648,y:282},{x:800,y:305},{x:952,y:267},{x:1051,y:198},{x:1166,y:91}],minWave:5}
   ],path:[{x:10,y:526},{x:190,y:419},{x:343,y:335},{x:457,y:267},{x:495,y:278},{x:648,y:282},{x:800,y:305},{x:952,y:267},{x:1051,y:198},{x:1166,y:91}],pads:[[160,345],[301,379],[462,206],[616,340],[757,231],[915,248],[1083,184]],modifier:{name:'Fireflower glow',detail:'Rangers fire 10% faster in the luminous basin.',rangerRate:.9},routeEvents:{5:'A flowerbed bursts into light — the upper trail is now active.'}},
-  citadel:{...MAP_CONFIG.citadel,background:'skyneedle-background',bg:0x3c6982,label:'The last waystone',routes:[
-    {points:[{x:24,y:670},{x:215,y:635},{x:415,y:560},{x:590,y:505},{x:770,y:453},{x:930,y:358},{x:1074,y:261},{x:1195,y:83}]},
-    {points:[{x:24,y:414},{x:225,y:419},{x:433,y:431},{x:610,y:441},{x:770,y:453},{x:930,y:358},{x:1074,y:261},{x:1195,y:83}],minWave:4},
-    {points:[{x:32,y:65},{x:214,y:109},{x:418,y:204},{x:602,y:334},{x:770,y:453},{x:930,y:358},{x:1074,y:261},{x:1195,y:83}],minWave:7}
-  ],pads:[[185,515],[372,369],[522,304],[687,306],[855,290],[994,226],[1095,185]],modifier:{name:'Skyneedle chorus',detail:'Three migration paths converge at the final Waystone.',cryoRange:10},routeEvents:{4:'The north beacon answers — another herd joins the call.',7:'The final beacon wakes. Hold every approach.'}}
+  citadel:{...MAP_CONFIG.citadel,background:'skyneedle-background',bg:0x3c6982,label:'The last waystone',gate:{x:1170,y:110},routes:[
+    {points:[{x:10,y:602},{x:190,y:533},{x:381,y:465},{x:533,y:404},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}]},
+    {points:[{x:10,y:312},{x:180,y:312},{x:381,y:320},{x:533,y:343},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}],minWave:4},
+    {points:[{x:10,y:38},{x:152,y:53},{x:305,y:137},{x:457,y:229},{x:571,y:305},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}],minWave:7}
+  ],path:[{x:10,y:602},{x:190,y:533},{x:381,y:465},{x:533,y:404},{x:648,y:369},{x:800,y:358},{x:952,y:267},{x:1067,y:190},{x:1170,y:110}],pads:[[185,515],[372,369],[522,304],[687,306],[855,290],[994,226],[1095,185]],modifier:{name:'Skyneedle chorus',detail:'Three migration paths converge at the final Waystone.',cryoRange:10},routeEvents:{4:'The north beacon answers — another herd joins the call.',7:'The final beacon wakes. Hold every approach.'}}
 });
 const STORY_BEATS = [
   'The Great Bloom has begun early. Its glowing pollen is confusing every migration trail.',
