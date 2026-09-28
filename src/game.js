@@ -35,7 +35,7 @@ Object.assign(MAP_CONFIG,{
   marsh:{...MAP_CONFIG.marsh,background:'sunken-orchard-background',bg:0x768d5b,label:'Rootwater orchard',gate:{x:1150,y:92},routes:[
     {points:[{x:12,y:548},{x:128,y:492},{x:270,y:432},{x:396,y:382},{x:534,y:356},{x:686,y:352},{x:838,y:328},{x:952,y:252},{x:1067,y:137},{x:1150,y:92}]},
     {points:[{x:12,y:66},{x:100,y:104},{x:214,y:190},{x:320,y:274},{x:396,y:320},{x:534,y:356},{x:686,y:352},{x:838,y:328},{x:952,y:252},{x:1067,y:137},{x:1150,y:92}]}
-  ],path:[{x:12,y:548},{x:128,y:492},{x:270,y:432},{x:396,y:382},{x:534,y:356},{x:686,y:352},{x:838,y:328},{x:952,y:252},{x:1067,y:137},{x:1150,y:92}],pads:[[130,390],[293,356],[459,334],[620,406],[765,331],[958,353],[1090,205]],modifier:{name:'Fallen fruit',detail:'Rangers gain +12 range across the open orchard.',rangerRange:12}},
+  ],path:[{x:12,y:548},{x:128,y:492},{x:270,y:432},{x:396,y:382},{x:534,y:356},{x:686,y:352},{x:838,y:328},{x:952,y:252},{x:1067,y:137},{x:1150,y:92}],pads:[[175,312],[259,236],[396,305],[450,250],[838,267],[968,320],[1051,229]],modifier:{name:'Fallen fruit',detail:'Rangers gain +12 range across the open orchard.',rangerRange:12}},
   volcano:{...MAP_CONFIG.volcano,background:'amber-quarry-background',bg:0xc4764e,label:'Echo works',gate:{x:1168,y:500},routes:[
     {points:[{x:10,y:46},{x:114,y:74},{x:229,y:137},{x:343,y:187},{x:457,y:236},{x:579,y:290},{x:686,y:309},{x:792,y:328},{x:853,y:381},{x:899,y:457},{x:1029,y:503},{x:1168,y:500}]},
     {points:[{x:10,y:480},{x:137,y:465},{x:251,y:419},{x:381,y:381},{x:495,y:350},{x:610,y:320},{x:686,y:309},{x:792,y:328},{x:853,y:381},{x:899,y:457},{x:1029,y:503},{x:1168,y:500}],minWave:5}
