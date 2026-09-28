@@ -27,7 +27,7 @@ MAP_CONFIG.core={background:'extraction-zone-background',bg:0x2c1218,terrain:[0x
 // The Great Bloom campaign deliberately uses distinct route shapes and entrances.  Routes
 // marked with minWave join the migration later in the mission.
 Object.assign(MAP_CONFIG,{
-  jungle:{...MAP_CONFIG.jungle,background:'meadow-beacon-background',bg:0x4f9e6b,gate:{x:1150,y:118},path:[{x:18,y:610},{x:157,y:594},{x:326,y:532},{x:410,y:460},{x:472,y:398},{x:575,y:377},{x:658,y:396},{x:758,y:344},{x:882,y:290},{x:1008,y:316},{x:1087,y:235},{x:1150,y:118}],pads:[[264,530],[390,437],[562,374],[690,502],[812,253],[892,235],[944,421],[1053,168]],label:'First Waystone',modifier:{name:'Soft meadow',detail:'Bloom pollen slows the first herd by 8%.',speed:.92}},
+  jungle:{...MAP_CONFIG.jungle,background:'meadow-beacon-background',bg:0x4f9e6b,gate:{x:1150,y:118},path:[{x:18,y:610},{x:157,y:594},{x:326,y:532},{x:410,y:460},{x:472,y:398},{x:575,y:377},{x:658,y:396},{x:758,y:344},{x:882,y:290},{x:1008,y:316},{x:1087,y:235},{x:1150,y:118}],pads:[[264,530],[385,338],[550,300],[690,502],[812,253],[892,235],[944,421],[1053,168]],label:'First Waystone',modifier:{name:'Soft meadow',detail:'Bloom pollen slows the first herd by 8%.',speed:.92}},
   canyon:{...MAP_CONFIG.canyon,background:'twinwater-crossing-background',bg:0x4b86a2,gate:{x:1125,y:120},routes:[
     {points:[{x:12,y:40},{x:145,y:74},{x:215,y:150},{x:353,y:190},{x:485,y:226},{x:604,y:267},{x:748,y:304},{x:882,y:289},{x:1022,y:244},{x:1106,y:177},{x:1190,y:98}]},
     {points:[{x:12,y:615},{x:137,y:572},{x:263,y:501},{x:391,y:412},{x:535,y:332},{x:649,y:304},{x:748,y:304},{x:882,y:289},{x:1022,y:244},{x:1106,y:177},{x:1190,y:98}]}
