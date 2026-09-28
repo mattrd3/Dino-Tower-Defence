@@ -45,10 +45,10 @@ Object.assign(MAP_CONFIG,{
     {points:[{x:10,y:312},{x:180,y:308},{x:350,y:338},{x:510,y:380},{x:640,y:408},{x:709,y:328},{x:800,y:320},{x:930,y:251},{x:1051,y:168},{x:1150,y:84}],minWave:4},
     {points:[{x:12,y:66},{x:190,y:76},{x:343,y:137},{x:457,y:198},{x:571,y:267},{x:640,y:310},{x:709,y:328},{x:800,y:320},{x:930,y:251},{x:1051,y:168},{x:1150,y:84}],minWave:7}
   ],path:[{x:10,y:596},{x:190,y:560},{x:381,y:472},{x:534,y:434},{x:640,y:408},{x:709,y:328},{x:800,y:320},{x:930,y:251},{x:1051,y:168},{x:1150,y:84}],pads:[[202,547],[383,494],[536,362],[645,306],[791,305],[930,232],[1081,198]],modifier:{name:'Terrace call',detail:'Every new terrace adds a migration entrance—keep the central rise covered.',eliteReward:1.2},routeEvents:{4:'The middle terrace lights up — watch the new entrance.',7:'The high terrace blooms — all three herds are now moving.'}},
-  night:{...MAP_CONFIG.night,background:'fireflower-basin-background',bg:0x975a67,label:'Bloom basin',routes:[
-    {points:[{x:22,y:664},{x:180,y:574},{x:338,y:438},{x:516,y:300},{x:701,y:264},{x:898,y:313},{x:1040,y:198},{x:1192,y:89}]},
-    {points:[{x:34,y:104},{x:184,y:177},{x:346,y:246},{x:516,y:300},{x:701,y:264},{x:898,y:313},{x:1040,y:198},{x:1192,y:89}],minWave:5}
-  ],pads:[[160,345],[301,379],[462,206],[616,340],[757,231],[915,248],[1083,184]],modifier:{name:'Fireflower glow',detail:'Rangers fire 10% faster in the luminous basin.',rangerRate:.9},routeEvents:{5:'A flowerbed bursts into light — the upper trail is now active.'}},
+  night:{...MAP_CONFIG.night,background:'fireflower-basin-background',bg:0x975a67,label:'Bloom basin',gate:{x:1166,y:91},routes:[
+    {points:[{x:10,y:526},{x:190,y:419},{x:343,y:335},{x:457,y:267},{x:495,y:278},{x:648,y:282},{x:800,y:305},{x:952,y:267},{x:1051,y:198},{x:1166,y:91}]},
+    {points:[{x:10,y:53},{x:114,y:99},{x:229,y:183},{x:343,y:244},{x:457,y:267},{x:495,y:278},{x:648,y:282},{x:800,y:305},{x:952,y:267},{x:1051,y:198},{x:1166,y:91}],minWave:5}
+  ],path:[{x:10,y:526},{x:190,y:419},{x:343,y:335},{x:457,y:267},{x:495,y:278},{x:648,y:282},{x:800,y:305},{x:952,y:267},{x:1051,y:198},{x:1166,y:91}],pads:[[160,345],[301,379],[462,206],[616,340],[757,231],[915,248],[1083,184]],modifier:{name:'Fireflower glow',detail:'Rangers fire 10% faster in the luminous basin.',rangerRate:.9},routeEvents:{5:'A flowerbed bursts into light — the upper trail is now active.'}},
   citadel:{...MAP_CONFIG.citadel,background:'skyneedle-background',bg:0x3c6982,label:'The last waystone',routes:[
     {points:[{x:24,y:670},{x:215,y:635},{x:415,y:560},{x:590,y:505},{x:770,y:453},{x:930,y:358},{x:1074,y:261},{x:1195,y:83}]},
     {points:[{x:24,y:414},{x:225,y:419},{x:433,y:431},{x:610,y:441},{x:770,y:453},{x:930,y:358},{x:1074,y:261},{x:1195,y:83}],minWave:4},
