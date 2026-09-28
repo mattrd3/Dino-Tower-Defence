@@ -1,4 +1,7 @@
 window.__JO_READY = false;
+// A query-only calibration aid for checking that authored route coordinates sit on
+// the painted trails. It is never shown during a normal player session.
+const ROUTE_DEBUG = new URLSearchParams(window.location.search).has('route-debug');
 
 const MAPS = [
   {id:'jungle',name:'Meadow Beacon'},
@@ -29,19 +32,19 @@ Object.assign(MAP_CONFIG,{
     {points:[{x:12,y:40},{x:145,y:74},{x:215,y:150},{x:353,y:190},{x:485,y:226},{x:604,y:267},{x:748,y:304},{x:882,y:289},{x:1022,y:244},{x:1106,y:177},{x:1190,y:98}]},
     {points:[{x:12,y:615},{x:137,y:572},{x:263,y:501},{x:391,y:412},{x:535,y:332},{x:649,y:304},{x:748,y:304},{x:882,y:289},{x:1022,y:244},{x:1106,y:177},{x:1190,y:98}]}
   ],path:[{x:12,y:40},{x:145,y:74},{x:215,y:150},{x:353,y:190},{x:485,y:226},{x:604,y:267},{x:748,y:304},{x:882,y:289},{x:1022,y:244},{x:1106,y:177},{x:1190,y:98}],gate:{x:1190,y:98},pads:[[203,320],[372,353],[523,376],[664,282],[810,458],[960,220],[1086,180]],modifier:{name:'Two crossings',detail:'Two herds share the central bridge—build coverage on both banks.',cannonSplash:1.15}},
-  marsh:{...MAP_CONFIG.marsh,background:'sunken-orchard-background',bg:0x768d5b,label:'Rootwater orchard',routes:[
-    {points:[{x:28,y:635},{x:180,y:556},{x:280,y:448},{x:425,y:420},{x:606,y:482},{x:790,y:402},{x:960,y:257},{x:1200,y:86}]},
-    {points:[{x:30,y:125},{x:192,y:182},{x:320,y:274},{x:425,y:420},{x:606,y:482},{x:790,y:402},{x:960,y:257},{x:1200,y:86}]}
-  ],pads:[[130,390],[293,356],[459,334],[620,406],[765,331],[958,353],[1090,205]],modifier:{name:'Fallen fruit',detail:'Rangers gain +12 range across the open orchard.',rangerRange:12}},
+  marsh:{...MAP_CONFIG.marsh,background:'sunken-orchard-background',bg:0x768d5b,label:'Rootwater orchard',gate:{x:1150,y:92},routes:[
+    {points:[{x:12,y:548},{x:128,y:492},{x:270,y:432},{x:396,y:382},{x:534,y:356},{x:686,y:352},{x:838,y:328},{x:952,y:252},{x:1067,y:137},{x:1150,y:92}]},
+    {points:[{x:12,y:66},{x:100,y:104},{x:214,y:190},{x:320,y:274},{x:396,y:320},{x:534,y:356},{x:686,y:352},{x:838,y:328},{x:952,y:252},{x:1067,y:137},{x:1150,y:92}]}
+  ],path:[{x:12,y:548},{x:128,y:492},{x:270,y:432},{x:396,y:382},{x:534,y:356},{x:686,y:352},{x:838,y:328},{x:952,y:252},{x:1067,y:137},{x:1150,y:92}],pads:[[130,390],[293,356],[459,334],[620,406],[765,331],[958,353],[1090,205]],modifier:{name:'Fallen fruit',detail:'Rangers gain +12 range across the open orchard.',rangerRange:12}},
   volcano:{...MAP_CONFIG.volcano,background:'amber-quarry-background',bg:0xc4764e,label:'Echo works',routes:[
     {points:[{x:35,y:104},{x:210,y:160},{x:390,y:266},{x:570,y:407},{x:730,y:436},{x:902,y:510},{x:1052,y:587},{x:1212,y:610}]},
     {points:[{x:38,y:650},{x:220,y:590},{x:401,y:522},{x:570,y:407},{x:730,y:436},{x:902,y:510},{x:1052,y:587},{x:1212,y:610}],minWave:5}
   ],pads:[[174,240],[340,300],[524,304],[670,530],[842,370],[995,478],[1113,532]],modifier:{name:'Resonant stone',detail:'Cannon blasts gain 20% radius around the amber seam.',cannonSplash:1.2},routeEvents:{5:'A rumble opens the lower trail — a second herd is joining the migration.'}},
-  river:{...MAP_CONFIG.river,background:'cloudstep-terraces-background',bg:0x7c84b8,label:'Three terraces',routes:[
-    {points:[{x:28,y:680},{x:220,y:638},{x:408,y:584},{x:565,y:500},{x:704,y:424},{x:845,y:404},{x:1002,y:317},{x:1186,y:78}]},
-    {points:[{x:31,y:386},{x:222,y:405},{x:420,y:432},{x:600,y:447},{x:704,y:424},{x:845,y:404},{x:1002,y:317},{x:1186,y:78}],minWave:4},
-    {points:[{x:42,y:84},{x:235,y:121},{x:414,y:207},{x:560,y:350},{x:704,y:424},{x:845,y:404},{x:1002,y:317},{x:1186,y:78}],minWave:7}
-  ],pads:[[202,547],[383,494],[536,362],[645,306],[791,305],[930,232],[1081,198]],modifier:{name:'Terrace call',detail:'Every new terrace adds a migration entrance—keep the central rise covered.',eliteReward:1.2},routeEvents:{4:'The middle terrace lights up — watch the new entrance.',7:'The high terrace blooms — all three herds are now moving.'}},
+  river:{...MAP_CONFIG.river,background:'cloudstep-terraces-background',bg:0x7c84b8,label:'Three terraces',gate:{x:1150,y:84},routes:[
+    {points:[{x:10,y:596},{x:190,y:560},{x:381,y:472},{x:534,y:434},{x:640,y:408},{x:709,y:328},{x:800,y:320},{x:930,y:251},{x:1051,y:168},{x:1150,y:84}]},
+    {points:[{x:10,y:312},{x:180,y:308},{x:350,y:338},{x:510,y:380},{x:640,y:408},{x:709,y:328},{x:800,y:320},{x:930,y:251},{x:1051,y:168},{x:1150,y:84}],minWave:4},
+    {points:[{x:12,y:66},{x:190,y:76},{x:343,y:137},{x:457,y:198},{x:571,y:267},{x:640,y:310},{x:709,y:328},{x:800,y:320},{x:930,y:251},{x:1051,y:168},{x:1150,y:84}],minWave:7}
+  ],path:[{x:10,y:596},{x:190,y:560},{x:381,y:472},{x:534,y:434},{x:640,y:408},{x:709,y:328},{x:800,y:320},{x:930,y:251},{x:1051,y:168},{x:1150,y:84}],pads:[[202,547],[383,494],[536,362],[645,306],[791,305],[930,232],[1081,198]],modifier:{name:'Terrace call',detail:'Every new terrace adds a migration entrance—keep the central rise covered.',eliteReward:1.2},routeEvents:{4:'The middle terrace lights up — watch the new entrance.',7:'The high terrace blooms — all three herds are now moving.'}},
   night:{...MAP_CONFIG.night,background:'fireflower-basin-background',bg:0x975a67,label:'Bloom basin',routes:[
     {points:[{x:22,y:664},{x:180,y:574},{x:338,y:438},{x:516,y:300},{x:701,y:264},{x:898,y:313},{x:1040,y:198},{x:1192,y:89}]},
     {points:[{x:34,y:104},{x:184,y:177},{x:346,y:246},{x:516,y:300},{x:701,y:264},{x:898,y:313},{x:1040,y:198},{x:1192,y:89}],minWave:5}
@@ -481,7 +484,7 @@ class GameScene extends Phaser.Scene {
     this.mapLayers.push(g);
     const isJungle=STATE.mapId==='jungle';
     const visualRoutes=routes();
-    const pathStyle=hasMapArt?[]:[[92,0x12231b,.7],[78,0x3a3324,1],[58,0x6d5a39,1],[40,0xa28a59,1],[5,0xf1d98b,.24]];
+    const pathStyle=hasMapArt?(ROUTE_DEBUG?[[10,0xff3b7d,.82],[3,0xffffff,.96]]:[]):[[92,0x12231b,.7],[78,0x3a3324,1],[58,0x6d5a39,1],[40,0xa28a59,1],[5,0xf1d98b,.24]];
     visualRoutes.forEach((visualPoints, routeIndex)=>pathStyle.forEach(([w,c,a])=>{
       g.lineStyle(w,c,routeIndex===0?a:Math.max(.22,a*.8));
       g.beginPath();
@@ -494,6 +497,9 @@ class GameScene extends Phaser.Scene {
       this.mapLayers.push(this.add.circle(start.x,start.y,22,0xffdf78,.15).setStrokeStyle(3,0xffeb99,.9));
       this.mapLayers.push(this.add.text(start.x,start.y-34,`TRAIL ${String.fromCharCode(65+index)}`,{fontFamily:'Trebuchet MS, Arial Rounded MT Bold, sans-serif',fontSize:'11px',fontStyle:'bold',color:'#70442f',backgroundColor:'#fff3c9d9',padding:{x:6,y:3}}).setOrigin(.5));
     });
+    if(ROUTE_DEBUG){
+      visualRoutes.forEach(points=>points.forEach(point=>this.mapLayers.push(this.add.circle(point.x,point.y,7,0xfff7bd,1).setStrokeStyle(3,0x9e174d,1).setDepth(18))));
+    }
     const gate=cfg.gate;
     const gateColor=STATE.mapId==='jungle'?0x5ab1d8:0x243239;
     const gateAccent=STATE.mapId==='jungle'?0xffe26d:0x7fffd0;

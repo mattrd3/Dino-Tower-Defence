@@ -1,4 +1,4 @@
-const CACHE = 'jurassic-outpost-v0.12.6';
+const CACHE = 'wayfinder-wilds-v0.12.7';
 const CORE = [
   '/',
   '/index.html',

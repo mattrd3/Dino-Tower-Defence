@@ -412,6 +412,38 @@ test('Great Bloom sectors have distinct routes, tactical landmarks, and multi-en
   expect(new Set(result.map(map => map.label)).size).toBe(7);
 });
 
+test('every authored migration route is continuous and reaches its painted destination', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+
+  const routes = await page.evaluate(() => {
+    const ids = ['jungle', 'canyon', 'marsh', 'volcano', 'river', 'night', 'citadel'];
+    return ids.map(id => {
+      const cfg = window.__JO_DEBUG.MAP_CONFIG[id];
+      const routeList = cfg.routes || [{ points: cfg.path }];
+      return {
+        id,
+        gate: cfg.gate,
+        routes: routeList.map(route => route.points)
+      };
+    });
+  });
+
+  routes.forEach(({ id, gate, routes: routeList }) => {
+    routeList.forEach((points, routeIndex) => {
+      expect(points.length, `${id} trail ${routeIndex + 1} needs a full centreline`).toBeGreaterThanOrEqual(7);
+      expect(points.at(-1), `${id} trail ${routeIndex + 1} must end at the Waystone`).toEqual(gate);
+      expect(points[0].x, `${id} trail ${routeIndex + 1} must enter from a map edge`).toBeLessThanOrEqual(45);
+      points.slice(1).forEach((point, index) => {
+        const previous = points[index];
+        const distance = Math.hypot(point.x - previous.x, point.y - previous.y);
+        expect(distance, `${id} trail ${routeIndex + 1} has a discontinuity at point ${index + 1}`).toBeGreaterThan(12);
+        expect(distance, `${id} trail ${routeIndex + 1} has an unsupported jump at point ${index + 1}`).toBeLessThanOrEqual(260);
+      });
+    });
+  });
+});
+
 test('campaign modifiers and tower upgrade identities remain distinct', async ({ page }) => {
   await page.goto('/');
   await waitForReady(page);
