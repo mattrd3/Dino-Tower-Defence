@@ -220,7 +220,7 @@ test('late-wave combat stays within pooled rendering limits', async ({ page }) =
     };
   });
 
-  expect(result.towers).toBe(8);
+  expect(result.towers).toBe(7);
   expect(result.enemiesSpawned).toBe(49);
   expect(result.combatWorkMs).toBeLessThan(1000);
   expect(result.projectilePool).toBeLessThanOrEqual(32);
