@@ -1007,6 +1007,35 @@ test('completed waves persist the sector high score', async ({ page }) => {
   expect(result).toBeGreaterThanOrEqual(340);
 });
 
+test.describe('Pixel 7 landscape first visit', () => {
+  const { defaultBrowserType, ...pixel7 } = devices['Pixel 7'];
+  test.use({
+    ...pixel7,
+    viewport: { width: 863, height: 360 },
+  });
+
+  test('Begin Journey fits and a pointer click enters Meadow Beacon', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    });
+
+    await page.goto('/');
+    await waitForReady(page);
+
+    const overlay = page.getByRole('dialog', { name: 'Guide the Great Bloom home.' });
+    const begin = overlay.getByRole('button', { name: 'Begin Journey' });
+    await expect(overlay).toBeVisible();
+    await expect(begin).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => [innerWidth, innerHeight])).toEqual([863, 360]);
+
+    await begin.click();
+    await expect(overlay).toBeHidden();
+    await expect(page.locator('#currentSector')).toHaveText('Meadow Beacon');
+    await expect(page.getByTestId('game')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('jurassic-outpost-title-v1'))).toBe('seen');
+  });
+});
+
 test('mobile portrait layout keeps controls reachable', async ({ browser }) => {
   const context = await browser.newContext({
     ...devices['Pixel 7'],
