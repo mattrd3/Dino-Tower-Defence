@@ -656,7 +656,7 @@ test('mission briefing makes expedition achievements and perks visible', async (
   await page.getByTestId('mission-open').click();
   await expect(page.getByTestId('expedition-progress')).toContainText('First evacuation');
   await expect(page.getByTestId('expedition-progress')).toContainText('3 elite contacts contained');
-  await expect(page.getByTestId('expedition-progress')).toContainText('2/30 medals earned');
+  await expect(page.getByTestId('expedition-progress')).toContainText('2/21 medals earned');
   await expect(page.getByTestId('expedition-progress')).toContainText('jungle');
 });
 
@@ -781,8 +781,8 @@ test('map selection shows saved sector mastery progress', async ({ page }) => {
   const result = await page.evaluate(() => {
     window.__JO_DEBUG.PROGRESS.medals.jungle = ['perfect', 'lean'];
     window.__JO_DEBUG.UI.renderMaps();
-    const jungle = [...document.querySelectorAll('#mapList button')].find(button => button.textContent.includes('Jungle Perimeter'));
-    return { text: jungle.textContent, label: jungle.getAttribute('aria-label'), title: jungle.title };
+    const meadow = [...document.querySelectorAll('#mapList button')].find(button => button.textContent.includes('Meadow Beacon'));
+    return { text: meadow.textContent, label: meadow.getAttribute('aria-label'), title: meadow.title };
   });
 
   expect(result.text).toContain('★ 2/3');
@@ -962,7 +962,7 @@ test('wave ten completion offers next level and survival without auto-advancing'
   });
 
   expect(result.panelVisible).toBe(true);
-  expect(result.nextLabel).toContain('SERVICE ROAD');
+  expect(result.nextLabel).toContain('TWINWATER CROSSING');
   expect(result.survivalLabel).toBe('PLAY SURVIVAL HERE');
   expect(result.paused).toBe(true);
   expect(result.mapId).toBe('jungle');
