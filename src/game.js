@@ -208,6 +208,10 @@ const UI = {
   init(){
     this.credits=el('credits'); this.lives=el('lives'); this.wave=el('wave'); this.status=el('status'); this.start=el('startWave'); this.info=el('selectedInfo'); this.upgrade=el('upgradeBtn'); this.sell=el('sellBtn'); this.pause=el('pauseBtn'); this.speed=el('speedBtn'); this.logBox=el('log'); this.previewTitle=el('previewTitle'); this.previewList=el('previewList'); this.previewHint=el('previewHint'); this.cards=[...document.querySelectorAll('.towerCard')]; this.currentSector=el('currentSector'); this.sectorName=el('sectorName'); this.bestWave=el('bestWave'); this.bestScore=el('bestScore'); this.eliteKills=el('eliteKills'); this.mapList=el('mapList'); this.campaignNext=el('campaignNext');
     this.cards.forEach(card => { const select=()=>{ const type=card.dataset.type;if(!toolUnlocked(type)){this.log(`${TOWERS[type].name} becomes available on a later Wayfinder journey.`);return;} STATE.type=type; this.cards.forEach(c=>c.classList.toggle('active',c===card)); this.log(`${TOWERS[STATE.type].name} selected — ${TOWERS[STATE.type].perk}.`); sceneRef?.highlightPads(); this.render(); }; card.onclick=select; card.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}}; });
+    this.placementActions = el('placementActions');
+    this.confirmPlacement = el('confirmPlacement');
+    this.confirmPlacement.onclick = () => sceneRef?.commitPlacementPreview();
+    el('cancelPlacement').onclick = () => sceneRef?.hidePlacementPreview();
     this.start.onclick = () => sceneRef?.startWave(); this.upgrade.onclick = () => sceneRef?.upgradeSelected(); this.sell.onclick = () => sceneRef?.sellSelected();
     this.pause.onclick = () => { STATE.paused = !STATE.paused; this.render(); };
     this.speed.onclick = () => { const i=SPEEDS.indexOf(STATE.speed); STATE.speed = SPEEDS[(i+1)%SPEEDS.length]; this.log(STATE.speed === 0.5 ? 'Child speed enabled: slower waves for younger players.' : `Speed set to ${speedLabel()}.`); this.render(); };
@@ -230,15 +234,16 @@ const UI = {
   render(){
     if(this._renderPending){cancelAnimationFrame(this._renderFrame);this._renderPending=false;}
     PERF.uiRenders++;
+    sceneRef?.refreshPlacementPreview();
     this.credits.textContent=STATE.credits; this.lives.textContent=STATE.lives; this.wave.textContent=`${STATE.wave}/${STATE.maxWaves}`; this.status.textContent=STATE.over?'Over':STATE.activeWaves>0?'Breach':STATE.wave>=STATE.maxWaves?'Secured':'Ready'; this.start.disabled=STATE.over||STATE.wave>=STATE.maxWaves; this.start.textContent = STATE.activeWaves > 0 && STATE.wave < STATE.maxWaves ? 'LAUNCH NEXT WAVE EARLY' : 'START NEXT WAVE'; this.pause.textContent=STATE.paused?'Resume':'Pause'; this.speed.textContent=speedLabel();
     this.cards.forEach(card => { const def=TOWERS[card.dataset.type], unlocked=toolUnlocked(card.dataset.type), detail=card.querySelector('p'); card.classList.toggle('unaffordable', STATE.credits < def.cost);card.classList.toggle('lockedTool',!unlocked);card.setAttribute('aria-disabled',String(!unlocked)); if(detail?.dataset.ready)detail.textContent=unlocked?detail.dataset.ready:detail.dataset.locked; }); this.renderProgress(); this.renderPreview(); sceneRef?.refreshInMapHud();
-    if(!STATE.selected){ const d=TOWERS[STATE.type]; this.info.innerHTML=`Build mode: <strong>${d.name}</strong><br>${d.path} path · ${d.type}<br>${d.perk}<br>Hover a glowing pad to preview coverage.`; this.upgrade.disabled=true; this.sell.disabled=true; return; }
+    if(!STATE.selected){ const d=TOWERS[STATE.type]; this.info.innerHTML=`Build mode: <strong>${d.name}</strong><br>${d.path} path · ${d.type}<br>${d.perk}<br>Hover or tap a glowing pad to preview range.`; this.upgrade.disabled=true; this.sell.disabled=true; return; }
     const t=STATE.selected, cost=t.upgradeCost(); this.info.innerHTML=`<strong>${t.def.name}</strong> · L${t.level}/5 · ${t.def.path}<br>Damage ${Math.round(t.damage)} · Range ${Math.round(t.range)}<br>Priority: ${t.targetingLabel()}<br>${t.nextPerk()} · $${cost}`; this.upgrade.disabled=STATE.credits<cost||t.level>=5; this.sell.disabled=false;
   }
 };
 
 class Tower {
-  constructor(scene,pad,type){ this.scene=scene; this.pad=pad; this.type=type; this.def={...TOWERS[type]}; this.x=pad.xp; this.y=pad.yp; this.bucketIndex=scene.nearestRouteIndex(this.x,this.y); this.level=1; this.damage=this.def.damage; this.range=this.def.range; this.rate=this.def.rate; this.cool=0; this.target=null; this.targetScan=Phaser.Math.Between(0,90); this.parts=[]; this.draw(); }
+  constructor(scene,pad,type){ this.scene=scene; this.pad=pad; this.type=type; this.def={...TOWERS[type]}; this.x=pad.xp; this.y=pad.yp; this.bucketIndex=scene.nearestRouteIndex(this.x,this.y); this.level=1; this.damage=this.def.damage; this.range=scene.placementRange(type); this.rate=this.def.rate; this.cool=0; this.target=null; this.targetScan=Phaser.Math.Between(0,90); this.parts=[]; this.draw(); }
   addPart(part,interactive=true){ this.parts.push(part); if(interactive)part?.setInteractive?.({useHandCursor:true}).on('pointerdown',()=>this.scene.selectTower(this)); return part; }
   draw(){
     const s=this.scene;
@@ -393,7 +398,7 @@ class Enemy {
 class GameScene extends Phaser.Scene {
   constructor(){ super('main'); this.enemies=[]; this.enemyBuckets=[]; this.towers=[]; this.pads=[]; this.mapLayers=[]; this.combatLabels=[]; this.projectilePool=[]; this.activeEffects=0; }
   preload(){ Object.entries(DINO_TEXTURES).forEach(([type,path])=>this.load.image(`dino-${type}`,path)); this.load.image('meadow-beacon-background','assets/maps/meadow-beacon-background-v1.png'); this.load.image('twinwater-crossing-background','assets/maps/twinwater-crossing-background-v1.png'); this.load.image('sunken-orchard-background','assets/maps/sunken-orchard-background-v1.png'); this.load.image('amber-quarry-background','assets/maps/amber-quarry-background-v1.png'); this.load.image('cloudstep-terraces-background','assets/maps/cloudstep-terraces-background-v1.png'); this.load.image('fireflower-basin-background','assets/maps/fireflower-basin-background-v1.png'); this.load.image('skyneedle-background','assets/maps/skyneedle-background-v1.png'); this.load.image('jungle-background','assets/maps/jungle/background-v05.png'); this.load.image('service-road-background','assets/maps/service-road/background-v1.png'); this.load.image('quarry-ravine-background','assets/maps/quarry-ravine/background-v1.png'); this.load.image('research-marsh-background','assets/maps/research-marsh/background-v1.png'); this.load.image('visitor-centre-background','assets/maps/visitor-centre/background-v1.png'); this.load.image('containment-paddocks-background','assets/maps/containment-paddocks/background-v1.png'); this.load.image('cliffside-relay-background','assets/maps/cliffside-relay/background-v1.png'); this.load.image('fossil-dig-site-background','assets/maps/fossil-dig-site/background-v1.png'); this.load.image('radio-tower-background','assets/maps/radio-tower/background-v1.png'); this.load.image('extraction-zone-background','assets/maps/extraction-zone/background-v1.png'); this.load.image('story-great-bloom','assets/story/great-bloom-opening-v1.png'); this.load.image('story-great-bloom-twinwater','assets/story/great-bloom-twinwater-v1.png'); this.load.image('story-great-bloom-orchard','assets/story/great-bloom-orchard-v1.png'); this.load.image('story-great-bloom-amber','assets/story/great-bloom-amber-v1.png'); this.load.image('story-great-bloom-cloudstep','assets/story/great-bloom-cloudstep-v1.png'); this.load.image('story-great-bloom-fireflower','assets/story/great-bloom-fireflower-v1.png'); this.load.image('story-great-bloom-skyneedle','assets/story/great-bloom-skyneedle-v1.png'); }
-  create(){ sceneRef=this; window.__JO_SCENE=this; this.announcedThreats=new Set(); PROGRESS.runs=(PROGRESS.runs||0)+1; saveProgress(); this.installLongFrameObserver(); this.drawMap(); this.createPads(); this.createInMapHud(); UI.render(); this.highlightPads(); this.playMissionSequence(); window.__JO_READY=true; }
+  create(){ sceneRef=this; window.__JO_SCENE=this; this.announcedThreats=new Set(); PROGRESS.runs=(PROGRESS.runs||0)+1; saveProgress(); this.installLongFrameObserver(); this.drawMap(); this.createPads(); this.input.keyboard?.on('keydown-ESC', this.hidePlacementPreview, this); this.createInMapHud(); UI.render(); this.highlightPads(); this.playMissionSequence(); window.__JO_READY=true; }
   update(time,delta){ PERF.frames++; PERF.lastFrameMs=Math.round(delta); PERF.avgFrameMs=Math.round(PERF.avgFrameMs?PERF.avgFrameMs*.96+delta*.04:delta); if(delta>=PERFORMANCE_LIMITS.longFrameMs)recordLongFrame(delta); if(STATE.paused||STATE.over)return; this.spawn(delta); this.compactEnemies(); for(let i=0;i<this.enemies.length;i++)this.enemies[i].update(delta); this.rebuildEnemyBuckets(); for(let i=0;i<this.towers.length;i++)this.towers[i].update(delta,this.enemies); PERF.maxEnemies=Math.max(PERF.maxEnemies,this.enemies.length); PERF.maxActiveEffects=Math.max(PERF.maxActiveEffects,this.activeEffects); PERF.maxActiveProjectiles=Math.max(PERF.maxActiveProjectiles,this.projectilePool.filter(item=>item.active).length); if(STATE.activeWaves>0&&STATE.queue.length===0&&this.enemies.length===0)this.allWavesComplete(); }
   compactEnemies(){
     let write=0, removed=0;
@@ -575,7 +580,7 @@ class GameScene extends Phaser.Scene {
   startTutorial(){
     if(STATE.mapId!=='jungle'||localStorage.getItem(TUTORIAL_KEY))return;
     this.tutorialStep=0;
-    this.showTutorial('1 · BUILD A RANGER','Tap a glowing pad to place your first defence. Rangers stop fast runners before they reach the bend.');
+    this.showTutorial('1 · BUILD A RANGER','Hover or tap a glowing pad to preview range, then build. Rangers stop fast runners before they reach the bend.');
     const first=this.pads[0];
     if(first?.glow)this.tweens.add({targets:first.glow,alpha:.36,scale:1.2,duration:520,yoyo:true,repeat:-1});
   }
@@ -598,13 +603,98 @@ class GameScene extends Phaser.Scene {
       this.time.delayedCall(3200,()=>{this.tutorialObjects?.forEach(o=>o.destroy());this.tutorialObjects=[];});
     }
   }
-  placementRange(){ const def=TOWERS[STATE.type]; const rewards=Object.keys(PROGRESS.rewards||{}).filter(id=>PROGRESS.rewards[id]); const rewardRange=rewards.reduce((total,id)=>total+(STATE.type==='ranger'&&id==='jungle'?12:STATE.type==='cryo'&&id==='marsh'?10:0),0); return def.range+rewardRange+(STATE.type==='ranger'?(mapConfig().modifier?.rangerRange||0):0); }
-  showPlacementPreview(pad){ if(pad.tower)return; const def=TOWERS[STATE.type]; this.placementPreview.setPosition(pad.xp,pad.yp).setRadius(this.placementRange()).setStrokeStyle(2,def.color,.58).setFillStyle(def.color,.06).setVisible(true); }
-  hidePlacementPreview(){ this.placementPreview?.setVisible(false); }
-  createPads(){ this.pads.forEach(p=>{p.glow?.destroy();p.core?.destroy();p.destroy();}); this.pads=[]; this.placementPreview?.destroy(); this.placementPreview=this.add.circle(0,0,1,0xffffff,0).setDepth(7).setVisible(false); const compact=STATE.mapId==='jungle'; const radius=compact?22:35; const glowRadius=compact?31:47; const coreRadius=compact?6:10; padPositions().forEach(([x,y])=>{ const pad=this.add.circle(x,y,radius,0x14261c,compact?.66:1).setStrokeStyle(compact?3:5,compact?0x94d98e:0x95c9a5); pad.xp=x; pad.yp=y; pad.tower=null; pad.setInteractive(); pad.on('pointerdown',()=>this.buildTower(pad)); pad.on('pointerover',()=>this.showPlacementPreview(pad)); pad.on('pointerout',()=>this.hidePlacementPreview()); pad.glow=this.add.circle(x,y,glowRadius,0x9cff7d,compact?.025:.04); pad.core=this.add.circle(x,y,coreRadius,0xa7ff8f,compact?.64:.72); this.pads.push(pad); }); }
-  highlightPads(){ const compact=STATE.mapId==='jungle'; this.pads.forEach(p=>{ const affordable=STATE.credits>=TOWERS[STATE.type].cost&&!p.tower; p.setStrokeStyle(affordable?(compact?4:6):(compact?3:4),affordable?0xb8ff9d:0x547060); if(p.glow)p.glow.setAlpha(affordable?(compact?.075:.12):(compact?.018:.025)); }); }
+  placementRange(type = STATE.type) {
+    const modifier = mapConfig().modifier;
+    return TOWERS[type].range + (modifier?.[`${type}Range`] || 0);
+  }
+  canPreviewPlacement(pad) {
+    return pad && !pad.tower && !STATE.over && toolUnlocked(STATE.type) &&
+      STATE.credits >= TOWERS[STATE.type].cost;
+  }
+  showPlacementPreview(pad, touch = false) {
+    this.previewPad = pad;
+    this.touchPreview = touch;
+    this.refreshPlacementPreview();
+  }
+  refreshPlacementPreview() {
+    const pad = this.previewPad;
+    if (!pad) return;
+    if (!this.canPreviewPlacement(pad)) {
+      this.hidePlacementPreview();
+      return;
+    }
+    const def = TOWERS[STATE.type];
+    const range = this.placementRange();
+    const preview = this.placementPreview;
+    if (!preview.visible || preview.x !== pad.xp || preview.y !== pad.yp ||
+        preview.radius !== range || preview.strokeColor !== def.color) {
+      preview.setPosition(pad.xp, pad.yp).setRadius(range)
+        .setStrokeStyle(5, def.color, 1).setFillStyle(def.color, .17).setVisible(true);
+      this.placementOutline.setPosition(pad.xp, pad.yp).setRadius(range).setVisible(true);
+    }
+    UI.placementActions.hidden = !this.touchPreview;
+    if (this.touchPreview) UI.confirmPlacement.textContent = `Build ${def.name} · $${def.cost}`;
+  }
+  hidePlacementPreview() {
+    this.previewPad = null;
+    this.touchPreview = false;
+    this.placementPreview?.setVisible(false);
+    this.placementOutline?.setVisible(false);
+    UI.placementActions.hidden = true;
+  }
+  commitPlacementPreview() {
+    const pad = this.previewPad;
+    if (this.canPreviewPlacement(pad)) this.buildTower(pad);
+    this.hidePlacementPreview();
+  }
+  createPads() {
+    this.hidePlacementPreview();
+    this.pads.forEach(pad => {
+      pad.glow?.destroy();
+      pad.core?.destroy();
+      pad.destroy();
+    });
+    this.pads = [];
+    this.placementOutline?.destroy();
+    this.placementPreview?.destroy();
+    this.placementOutline = this.add.circle(0, 0, 1, 0xffffff, 0)
+      .setStrokeStyle(10, 0x102019, .88).setDepth(7).setVisible(false);
+    this.placementPreview = this.add.circle(0, 0, 1, 0xffffff, 0).setDepth(8).setVisible(false);
+    const compact = STATE.mapId === 'jungle';
+    padPositions().forEach(([x, y]) => {
+      const pad = this.add.circle(x, y, compact ? 22 : 35, 0x14261c, compact ? .66 : 1);
+      pad.xp = x;
+      pad.yp = y;
+      pad.tower = null;
+      pad.setInteractive();
+      pad.on('pointerdown', pointer => {
+        if (!pointer.wasTouch && this.previewPad === pad && !this.touchPreview) {
+          this.commitPlacementPreview();
+        } else {
+          this.showPlacementPreview(pad, pointer.wasTouch);
+        }
+      });
+      pad.on('pointerover', pointer => {
+        if (!pointer.wasTouch) this.showPlacementPreview(pad);
+      });
+      pad.on('pointerout', () => {
+        if (!this.touchPreview && this.previewPad === pad) this.hidePlacementPreview();
+      });
+      pad.glow = this.add.circle(x, y, compact ? 31 : 47, 0x9cff7d);
+      pad.core = this.add.circle(x, y, compact ? 6 : 10, 0xa7ff8f, compact ? .64 : .72);
+      this.pads.push(pad);
+    });
+  }
+  highlightPads() {
+    const compact = STATE.mapId === 'jungle';
+    this.pads.forEach(pad => {
+      const eligible = this.canPreviewPlacement(pad);
+      pad.setStrokeStyle(eligible ? (compact ? 4 : 6) : (compact ? 3 : 4), eligible ? 0xb8ff9d : 0x547060);
+      pad.glow.setAlpha(eligible ? (compact ? .075 : .12) : (compact ? .018 : .025));
+    });
+  }
   buildTower(pad){ if(pad.tower||STATE.over)return; const def=TOWERS[STATE.type]; if(!toolUnlocked(STATE.type)){UI.log(`${def.name} is not yet unlocked.`);return;} if(STATE.credits<def.cost){UI.log(`Need $${def.cost} for ${def.name}.`);return;} STATE.credits-=def.cost; const tower=new Tower(this,pad,STATE.type); pad.tower=tower; this.towers.push(tower); this.selectTower(tower); this.floatText(pad.xp,pad.yp-46,`${def.name} built`,0xa7ff8f); this.impactBurst(pad.xp,pad.yp,def.color,10); UI.log(`${def.name} built. ${def.perk}.`); UI.render(); this.highlightPads(); this.advanceTutorial('build'); }
-  selectTower(tower){ if(STATE.selected)STATE.selected.select(false); STATE.selected=tower; tower.select(true); UI.render(); }
+  selectTower(tower){ this.hidePlacementPreview(); if(STATE.selected)STATE.selected.select(false); STATE.selected=tower; tower.select(true); UI.render(); }
   upgradeSelected(){ const tower=STATE.selected; if(!tower)return; const cost=tower.upgradeCost(); if(STATE.credits<cost||tower.level>=5)return; STATE.credits-=cost; tower.upgrade(); UI.log(`${tower.def.name} upgraded on ${tower.def.path} path.`); UI.render(); this.highlightPads(); }
   sellSelected(){ const tower=STATE.selected; if(!tower)return; STATE.credits+=tower.sellValue(); tower.pad.tower=null; this.towers=this.towers.filter(t=>t!==tower); tower.destroy(); STATE.selected=null; UI.log('Tower sold.'); UI.render(); this.highlightPads(); }
   startWave(){ if(STATE.over||STATE.wave>=STATE.maxWaves)return; const def=WAVES[STATE.wave]; STATE.queue.push(...planWave(def)); STATE.wave++; STATE.active=true; STATE.activeWaves++; STATE.timer=Math.min(STATE.timer,0); updateProgress(); if(STATE.wave===6)UI.log('Elite variants now detected.'); if(def.trike&&def.dilo)UI.log('Armoured healing pack detected: split the Dilophosaurs with Cryo.'); if(STATE.wave===10)this.bossWarning(); else UI.log(`Wave ${STATE.wave} launched. Active waves: ${STATE.activeWaves}.`); UI.render(); }

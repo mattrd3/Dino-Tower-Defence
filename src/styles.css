@@ -40,3 +40,31 @@ button:focus-visible,.towerCard:focus-visible,.pill:focus-visible{outline:3px so
 @media(max-height:800px) and (min-width:901px){.commandRail{gap:5px;padding:7px}.railHeader h1{font-size:17px}.subtitle{display:none}.stat{padding:5px}.stat strong{font-size:15px}.towerCard{padding:4px}.towerCard .icon{height:23px;width:30px}.towerCard p{display:none}#selectedInfo{height:44px;font-size:9px}.actionBtn{min-height:29px}.waveButton{min-height:39px}.controlRow button{min-height:29px}#log{display:none}}
 @media(max-width:900px){:root{--dock-h:230px}#layout{display:block;height:100dvh}#gameWrap{height:calc(100dvh - var(--dock-h));padding:4px}#game{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:10px}.commandRail{position:fixed;z-index:20;left:0;right:0;bottom:0;width:100%;height:var(--dock-h);padding:6px 8px;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:'stats stats utility' 'build build build' 'selected selected intel' 'footer footer footer';grid-template-rows:34px 60px 68px 42px;gap:5px;border-left:0;border-top:1px solid var(--l);box-shadow:0 -16px 45px #000b}.railHeader,#log,.sectionTitle{display:none}.stats{grid-area:stats;gap:4px}.stat{padding:3px 5px;border-radius:9px;text-align:center}.stat small{font-size:6px}.stat strong{font-size:12px}.railUtility{grid-area:utility;gap:4px}.railUtility button{min-height:34px;padding:3px;font-size:8px}.buildSection{grid-area:build}.towerPalette{height:60px}.towerCard{height:60px;padding:4px}.towerCard:after{font-size:6px;padding:1px 4px}.towerCard .icon{width:28px;height:25px;margin-bottom:2px}.towerCard h3{font-size:9px}.towerCard p{display:none}.cost{display:inline;font-size:8px;margin-left:2px}.selectedSection{grid-area:selected;min-width:0}.selectedSection #selectedBox{height:68px;display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:5px;padding:5px}.selectedSection #selectedInfo{height:56px;font-size:9px}.selectedActions{grid-template-columns:1fr;gap:3px}.actionBtn{min-height:0;height:26px;padding:3px;font-size:9px}.intelSection{grid-area:intel;min-width:0}#wavePreview{height:68px;padding:5px}.intelHeading{display:block}.intelHeading span{display:block;margin-top:2px}.previewRow{margin-top:4px}.previewRow .pill{font-size:7px;padding:2px 4px}.railFooter{grid-area:footer;margin:0;display:grid;grid-template-columns:1.3fr 2fr;gap:5px}.waveButton{min-height:42px;height:42px;padding:5px;font-size:10px}.controlRow{gap:3px}.controlRow button{min-height:42px;font-size:8px;padding:2px}}
 @media(max-width:900px) and (orientation:landscape){:root{--rail:224px}#layout{display:grid;grid-template-columns:minmax(0,1fr) var(--rail)}#gameWrap{height:100dvh;padding:4px}.commandRail{position:relative;inset:auto;width:var(--rail);height:100dvh;display:flex;padding:5px;gap:4px;border-left:1px solid var(--l);border-top:0}.railHeader{display:none}.stats{display:grid}.railUtility{display:grid}.buildSection,.selectedSection,.intelSection,.railFooter{display:block}.towerPalette{height:auto}.towerCard{height:auto;padding:3px}.towerCard .icon{height:20px}.selectedSection #selectedBox{height:auto;display:block;padding:4px}.selectedSection #selectedInfo{height:32px;font-size:8px}.selectedActions{grid-template-columns:1fr 1fr}.actionBtn{height:25px}.intelSection #wavePreview{height:49px}.intelHeading span{display:none}.previewRow{max-height:20px}.railFooter{margin-top:auto;display:grid;grid-template-columns:1fr;gap:4px}.waveButton{height:34px;min-height:34px}.controlRow button{height:29px;min-height:29px}#log{display:none}}
+
+#gameWrap { position: relative; }
+.placementActions {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  max-width: calc(100% - 16px);
+  border: 1px solid #b8ff9d;
+  border-radius: 12px;
+  background: #102019;
+}
+.placementActions[hidden] { display: none; }
+.placementActions button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #b8ff9d;
+  border-radius: 8px;
+  background: #203a2d;
+  color: #fff9e9;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#confirmPlacement { background: #b8ff9d; color: #102019; }

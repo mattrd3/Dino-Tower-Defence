@@ -66,18 +66,11 @@
     if (credits) STATE.credits += credits;
   };
 
-  const originalBuildTower = GameScene.prototype.buildTower;
-  GameScene.prototype.buildTower = function readinessBuildTower(pad) {
-    const count = this.towers.length;
-    originalBuildTower.call(this, pad);
-    const tower = this.towers[count];
-    if (!tower) return;
-    const rewards = earnedRewards().map(id => REWARDS[id]);
-    const bonus = rewards.reduce((total, reward) => total + (tower.type === 'ranger' ? reward.rangerRange || 0 : tower.type === 'cryo' ? reward.cryoRange || 0 : 0), 0);
-    if (bonus) {
-      tower.range += bonus;
-      tower.rangeCircle.setRadius(tower.range);
-    }
+  const originalPlacementRange = GameScene.prototype.placementRange;
+  GameScene.prototype.placementRange = function readinessPlacementRange(type = STATE.type) {
+    const bonus = earnedRewards().reduce((total, id) =>
+      total + (REWARDS[id]?.[`${type}Range`] || 0), 0);
+    return originalPlacementRange.call(this, type) + bonus;
   };
 
   const originalAllWavesComplete = GameScene.prototype.allWavesComplete;
