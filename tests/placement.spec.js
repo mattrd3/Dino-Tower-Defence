@@ -74,6 +74,26 @@ test('desktop previews on hover, cancels, and charges once on click', async ({ p
   await expect.poll(() => placementState(page)).toMatchObject({ visible: false, credits: 200 });
 });
 
+test('desktop clears the preview on direct canvas exit and restores it on re-entry', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openMap(page, 'jungle');
+  const pad = await padPoint(page, 0);
+  const price = await page.getByTestId('tower-ranger').locator('.cost').boundingBox();
+  const canvas = await page.locator('#game canvas').boundingBox();
+  const rail = { x: price.x + price.width / 2, y: price.y + price.height / 2 };
+  expect(rail.x).toBeGreaterThan(canvas.x + canvas.width);
+
+  await page.mouse.move(pad.x, pad.y);
+  await expect.poll(() => placementState(page)).toMatchObject({ visible: true, anchor: 0, credits: 275, towers: [] });
+  await page.mouse.move(rail.x, rail.y, { steps: 1 });
+  await expect.poll(() => placementState(page)).toMatchObject({ visible: false, credits: 275, towers: [] });
+  await capture(page, 'desktop-canvas-exit');
+
+  await page.mouse.move(pad.x, pad.y, { steps: 1 });
+  await expect.poll(() => placementState(page)).toMatchObject({ visible: true, anchor: 0, credits: 275, towers: [] });
+  await capture(page, 'desktop-canvas-reentry');
+});
+
 for (const [orientation, viewport, map] of [
   ['portrait', { width: 412, height: 915 }, 'jungle'],
   ['landscape', { width: 915, height: 412 }, 'citadel'],
@@ -88,6 +108,13 @@ for (const [orientation, viewport, map] of [
       const startingCredits = (await placementState(page)).credits;
       const pad = await padPoint(page, 0);
       await page.touchscreen.tap(pad.x, pad.y);
+      await expect(confirm).toHaveText('Build Trailcaller · $75');
+      await expect.poll(() => placementState(page)).toMatchObject({
+        visible: true, anchor: 0, credits: startingCredits, towers: [],
+      });
+      const canvas = await page.locator('#game canvas').boundingBox();
+      await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2);
+      await page.mouse.move(0, 0, { steps: 1 });
       await expect(confirm).toHaveText('Build Trailcaller · $75');
       await expect.poll(() => placementState(page)).toMatchObject({
         visible: true, anchor: 0, credits: startingCredits, towers: [],
