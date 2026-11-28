@@ -398,7 +398,7 @@ class Enemy {
 class GameScene extends Phaser.Scene {
   constructor(){ super('main'); this.enemies=[]; this.enemyBuckets=[]; this.towers=[]; this.pads=[]; this.mapLayers=[]; this.combatLabels=[]; this.projectilePool=[]; this.activeEffects=0; }
   preload(){ Object.entries(DINO_TEXTURES).forEach(([type,path])=>this.load.image(`dino-${type}`,path)); this.load.image('meadow-beacon-background','assets/maps/meadow-beacon-background-v1.png'); this.load.image('twinwater-crossing-background','assets/maps/twinwater-crossing-background-v1.png'); this.load.image('sunken-orchard-background','assets/maps/sunken-orchard-background-v1.png'); this.load.image('amber-quarry-background','assets/maps/amber-quarry-background-v1.png'); this.load.image('cloudstep-terraces-background','assets/maps/cloudstep-terraces-background-v1.png'); this.load.image('fireflower-basin-background','assets/maps/fireflower-basin-background-v1.png'); this.load.image('skyneedle-background','assets/maps/skyneedle-background-v1.png'); this.load.image('jungle-background','assets/maps/jungle/background-v05.png'); this.load.image('service-road-background','assets/maps/service-road/background-v1.png'); this.load.image('quarry-ravine-background','assets/maps/quarry-ravine/background-v1.png'); this.load.image('research-marsh-background','assets/maps/research-marsh/background-v1.png'); this.load.image('visitor-centre-background','assets/maps/visitor-centre/background-v1.png'); this.load.image('containment-paddocks-background','assets/maps/containment-paddocks/background-v1.png'); this.load.image('cliffside-relay-background','assets/maps/cliffside-relay/background-v1.png'); this.load.image('fossil-dig-site-background','assets/maps/fossil-dig-site/background-v1.png'); this.load.image('radio-tower-background','assets/maps/radio-tower/background-v1.png'); this.load.image('extraction-zone-background','assets/maps/extraction-zone/background-v1.png'); this.load.image('story-great-bloom','assets/story/great-bloom-opening-v1.png'); this.load.image('story-great-bloom-twinwater','assets/story/great-bloom-twinwater-v1.png'); this.load.image('story-great-bloom-orchard','assets/story/great-bloom-orchard-v1.png'); this.load.image('story-great-bloom-amber','assets/story/great-bloom-amber-v1.png'); this.load.image('story-great-bloom-cloudstep','assets/story/great-bloom-cloudstep-v1.png'); this.load.image('story-great-bloom-fireflower','assets/story/great-bloom-fireflower-v1.png'); this.load.image('story-great-bloom-skyneedle','assets/story/great-bloom-skyneedle-v1.png'); }
-  create(){ sceneRef=this; window.__JO_SCENE=this; this.announcedThreats=new Set(); PROGRESS.runs=(PROGRESS.runs||0)+1; saveProgress(); this.installLongFrameObserver(); this.drawMap(); this.createPads(); this.input.keyboard?.on('keydown-ESC', this.hidePlacementPreview, this); this.createInMapHud(); UI.render(); this.highlightPads(); this.playMissionSequence(); window.__JO_READY=true; }
+  create(){ sceneRef=this; window.__JO_SCENE=this; this.announcedThreats=new Set(); PROGRESS.runs=(PROGRESS.runs||0)+1; saveProgress(); this.installLongFrameObserver(); this.drawMap(); this.createPads(); this.bindPlacementHover(); this.input.keyboard?.on('keydown-ESC', this.hidePlacementPreview, this); this.createInMapHud(); UI.render(); this.highlightPads(); this.playMissionSequence(); window.__JO_READY=true; }
   update(time,delta){ PERF.frames++; PERF.lastFrameMs=Math.round(delta); PERF.avgFrameMs=Math.round(PERF.avgFrameMs?PERF.avgFrameMs*.96+delta*.04:delta); if(delta>=PERFORMANCE_LIMITS.longFrameMs)recordLongFrame(delta); if(STATE.paused||STATE.over)return; this.spawn(delta); this.compactEnemies(); for(let i=0;i<this.enemies.length;i++)this.enemies[i].update(delta); this.rebuildEnemyBuckets(); for(let i=0;i<this.towers.length;i++)this.towers[i].update(delta,this.enemies); PERF.maxEnemies=Math.max(PERF.maxEnemies,this.enemies.length); PERF.maxActiveEffects=Math.max(PERF.maxActiveEffects,this.activeEffects); PERF.maxActiveProjectiles=Math.max(PERF.maxActiveProjectiles,this.projectilePool.filter(item=>item.active).length); if(STATE.activeWaves>0&&STATE.queue.length===0&&this.enemies.length===0)this.allWavesComplete(); }
   compactEnemies(){
     let write=0, removed=0;
@@ -602,6 +602,21 @@ class GameScene extends Phaser.Scene {
       this.showTutorial('WAYSTONE LIT','Trail ready. Tap dinosaurs to inspect their needs and watch for coloured guidance feedback.');
       this.time.delayedCall(3200,()=>{this.tutorialObjects?.forEach(o=>o.destroy());this.tutorialObjects=[];});
     }
+  }
+  bindPlacementHover() {
+    let exitedPad = null;
+    this.input.on('gameout', () => {
+      if (!this.previewPad || this.touchPreview) return;
+      exitedPad = this.previewPad;
+      this.hidePlacementPreview();
+    });
+    this.input.on('pointermove', (pointer, over) => {
+      if (!exitedPad || pointer.wasTouch) return;
+      const pad = exitedPad;
+      exitedPad = null;
+      // Phaser can retain the previous hover across a direct canvas exit.
+      if (!this.touchPreview && over.includes(pad)) this.showPlacementPreview(pad);
+    });
   }
   placementRange(type = STATE.type) {
     const modifier = mapConfig().modifier;

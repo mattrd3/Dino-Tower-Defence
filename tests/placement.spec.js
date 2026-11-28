@@ -35,6 +35,7 @@ function placementState(page) {
     const preview = scene.placementPreview;
     return {
       visible: preview.visible,
+      outlineVisible: scene.placementOutline.visible,
       anchor: scene.pads.findIndex(pad => pad.xp === preview.x && pad.yp === preview.y),
       radius: preview.radius,
       credits: window.__JO_DEBUG.STATE.credits,
@@ -72,6 +73,28 @@ test('desktop previews on hover, cancels, and charges once on click', async ({ p
   });
   await page.mouse.click(pad.x, pad.y);
   await expect.poll(() => placementState(page)).toMatchObject({ visible: false, credits: 200 });
+});
+
+test('desktop clears the range on direct canvas exit and restores it on same-pad re-entry', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openMap(page);
+  const pad = await padPoint(page, 0);
+  const radius = await page.evaluate(() => window.__JO_DEBUG.TOWERS.ranger.range + 12);
+  const hovered = { visible: true, outlineVisible: true, anchor: 0, radius, credits: 275, towers: [] };
+
+  await page.mouse.move(pad.x, pad.y);
+  expect(await placementState(page)).toMatchObject(hovered);
+  await capture(page, 'desktop-before-exit');
+
+  expect(await page.evaluate(() => document.elementFromPoint(2, 2)?.tagName)).toBe('MAIN');
+  await page.mouse.move(2, 2, { steps: 1 });
+  expect(await placementState(page)).toMatchObject({
+    visible: false, outlineVisible: false, credits: 275, towers: [],
+  });
+  await capture(page, 'desktop-after-exit');
+
+  await page.mouse.move(pad.x, pad.y, { steps: 1 });
+  expect(await placementState(page)).toMatchObject(hovered);
 });
 
 for (const [orientation, viewport, map] of [
